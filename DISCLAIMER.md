@@ -31,7 +31,9 @@ pi es un proyecto de Earendil Works; Claude Code, de Anthropic. Las marcas perte
 
 ## 6. Licencia
 
-El texto y los ejercicios son material propio del autor. **No se declara licencia de reutilización**: hasta que exista una, no se concede permiso para redistribuir, reempaquetar ni usar comercialmente este contenido. Si necesitas una licencia (por ejemplo, para entrenar o publicar derivados), abre un issue.
+**MIT** (ver [LICENSE](LICENSE)). Cubre el texto, las lecciones, los ejercicios, los componentes de `assets/`, el generador de `tools/` y `course.md`: puedes usar, copiar, modificar, publicar y entrenar con este material, también comercialmente, siempre que conserves el aviso de copyright y la licencia.
+
+El material se entrega **sin garantía** de ningún tipo, tal como detalla el propio texto de la licencia. Las citas, enlaces y ejemplos de terceros (pi, Claude Code y sus documentaciones) pertenecen a sus autores y no quedan cubiertos por esta licencia.
 
 ## 7. Uso por parte de agentes
 

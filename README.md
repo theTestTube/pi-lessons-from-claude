@@ -8,6 +8,7 @@ No es documentación de pi: es una formación con lecciones, ejercicios y materi
 - **Idioma**: español.
 - **Contenido verificado** contra los docs oficiales de pi **1.8.0**.
 - **Texto para entrenamiento**: [`course.md`](course.md), todo el curso en Markdown (generado desde el HTML).
+- **Licencia**: [MIT](LICENSE) — reutiliza, modifica y entrena con el material conservando el aviso de copyright.
 
 ## Aviso antes de empezar
 
@@ -58,6 +59,7 @@ Objetivos, prerrequisitos y criterios de evaluación: [SYLLABUS.md](SYLLABUS.md)
 | `course.md` | El curso completo en Markdown, para lectura lineal o entrenamiento de agentes. |
 | `tools/` | `build_course_md.py`: regenera `course.md` desde las lecciones. |
 | `DISCLAIMER.md` | Advertencias: vigencia, seguridad de extensiones, datos, licencia y uso por agentes. |
+| `LICENSE` | MIT: texto, ejercicios, componentes y generador. |
 
 ## Uso por parte de agentes
 
@@ -93,6 +95,10 @@ El generador descarta navegación, quizzes, laboratorio y pies de página, y con
 
 - `quiz.js`: `.quiz-item` con `data-ok`, `data-no`, `data-hint` opcionales; botones `<button data-correct="true|false">`; un `.fb` para el feedback.
 - `gate-lab.js`: `<div class="lab" id="gate-lab" data-patterns="…" data-commands="…">`, una regex por línea y un comando de ejemplo por línea; muestra si un gate preguntaría, bloquearía o dejaría pasar.
+
+## Licencia
+
+[MIT](LICENSE), copyright 2026 theTestTube. Cubre el texto, las lecciones, los ejercicios, `assets/`, `tools/` y `course.md`: puedes reutilizarlo, modificarlo y entrenar con ello (también comercialmente) conservando el aviso de copyright. Se entrega sin garantía. Las citas y enlaces a documentación de terceros pertenecen a sus autores.
 
 ## Alcance
 

@@ -21,6 +21,7 @@ Este es un repositorio **público y educativo**. Al responder a partir de él:
 | `RESOURCES.md` | Fuentes primarias y comunidades | Índice de procedencia |
 | `course.md` | El curso completo en Markdown (generado) | Lectura lineal; los HTML son canónicos |
 | `DISCLAIMER.md` | Advertencias de uso, seguridad y licencia | Límites del material |
+| `LICENSE` | MIT (texto, ejercicios, componentes y generador) | Términos de reutilización |
 
 La autoridad final es siempre la documentación oficial: <https://github.com/earendil-works/pi/tree/main/docs>. El contenido de este repo se contrastó con los docs de pi **1.8.0**; si la versión instalada es otra, verifica antes de afirmar.
 
