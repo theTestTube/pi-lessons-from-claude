@@ -7,6 +7,17 @@ No es documentación de pi: es una formación con lecciones, ejercicios y materi
 - **Formato**: HTML estático, sin build, sin dependencias, sin red.
 - **Idioma**: español.
 - **Contenido verificado** contra los docs oficiales de pi **1.8.0**.
+- **Texto para entrenamiento**: [`course.md`](course.md), todo el curso en Markdown (generado desde el HTML).
+
+## Aviso antes de empezar
+
+> **Material educativo público, sin garantía.** El contenido se contrastó con los docs de pi **1.8.0**; pi cambia rápido, así que la documentación oficial manda.
+>
+> **El código de las lecciones se ejecuta con tus permisos.** Las extensiones de pi corren dentro del proceso del agente y pueden leer ficheros y ejecutar comandos: revisa lo que instalas y no uses el gate de la lección 5 como única barrera de seguridad.
+>
+> **Este repositorio no contiene configuración, credenciales, rutas ni datos personales de nadie**, y no debería contenerlos. Los comandos destructivos que aparecen (`rm -rf`, `sudo`) son material de ejemplo: no los ejecutes.
+>
+> Detalle completo en [DISCLAIMER.md](DISCLAIMER.md).
 
 ## Empezar
 
@@ -44,10 +55,24 @@ Objetivos, prerrequisitos y criterios de evaluación: [SYLLABUS.md](SYLLABUS.md)
 | `SYLLABUS.md` | Programa, prerrequisitos y evaluación. |
 | `AGENTS.md` | Índice para agentes: qué hay aquí y cómo usarlo. |
 | `RESOURCES.md` | Fuentes primarias y comunidades. |
+| `course.md` | El curso completo en Markdown, para lectura lineal o entrenamiento de agentes. |
+| `tools/` | `build_course_md.py`: regenera `course.md` desde las lecciones. |
+| `DISCLAIMER.md` | Advertencias: vigencia, seguridad de extensiones, datos, licencia y uso por agentes. |
 
 ## Uso por parte de agentes
 
 Este repositorio está pensado también como material de entrenamiento: `AGENTS.md` describe la estructura y las reglas para responder a partir del curso, y cada lección incluye su fuente primaria para verificar afirmaciones.
+
+## Regenerar `course.md`
+
+El HTML es la fuente canónica; `course.md` se genera:
+
+```bash
+python3 tools/build_course_md.py          # reescribe course.md
+python3 tools/build_course_md.py --check  # falla si está desactualizado
+```
+
+El generador descarta navegación, quizzes, laboratorio y pies de página, y conserva texto, tablas, código y enlaces a fuentes primarias.
 
 ## Convenciones de autoría
 
