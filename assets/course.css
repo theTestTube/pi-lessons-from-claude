@@ -1,0 +1,87 @@
+/* course.css — stylesheet compartido del curso "Adopción de pi-agent" */
+:root{
+  --paper:#fdfcf7; --ink:#191813; --muted:#6d6a5e;
+  --accent:#b3381b; --accent-soft:#f6e5db;
+  --good:#2f6b37; --good-soft:#e9f2e6;
+  --warn:#8a6d1a; --warn-soft:#fdf3d9;
+  --bad:#9c2b2b; --bad-soft:#f7e6e6;
+  --line:#d8d4c6; --card:#f3efe2; --code-bg:#f1eee2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:17px/1.6 Georgia,"Iowan Old Style","Times New Roman",serif;
+  -webkit-font-smoothing:antialiased}
+main{max-width:52rem;margin:0 auto;padding:2.5rem 1.6rem 6rem}
+header.course{border-bottom:3px solid var(--ink);padding-bottom:1rem;margin-bottom:1.4rem}
+.course-kicker{font-weight:700;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+h1{font-size:2.05rem;line-height:1.15;margin:.35rem 0 .45rem}
+h2{font-size:1.35rem;margin:2.6rem 0 .6rem;border-bottom:1px solid var(--line);padding-bottom:.25rem}
+h3{font-size:1.05rem;margin:1.8rem 0 .4rem}
+p,li{line-height:1.62}
+a{color:var(--accent);text-decoration-color:#d9a08a;text-underline-offset:2px}
+a:hover{text-decoration-color:var(--accent)}
+code{font:0.86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--code-bg);
+  padding:.1em .35em;border-radius:4px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;
+  overflow-x:auto;font:.85rem/1.55 ui-monospace,Menlo,monospace}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:.5rem .65rem;text-align:left;vertical-align:top}
+th{background:var(--card);font-family:ui-monospace,Menlo,monospace;font-size:.78rem;
+  text-transform:uppercase;letter-spacing:.05em}
+tr:nth-child(even) td{background:#faf8f1}
+.tag{display:inline-block;font-weight:700;font-size:.72rem;line-height:1;font-family:ui-monospace,Menlo,monospace;
+  padding:.3em .6em;border-radius:99px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.tag.ok{background:var(--good-soft);color:var(--good)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.no{background:var(--bad-soft);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.15rem;margin:1.1rem 0}
+.card.tip{border-left:4px solid var(--accent)}
+.card.primary{border-left:4px solid var(--good)}
+.card.warn{border-left:4px solid var(--warn)}
+.muted{color:var(--muted)}
+ul.tight li{margin:.15rem 0}
+/* navegación entre lecciones */
+nav.lessons{font-weight:700;font-size:.78rem;font-family:ui-monospace,Menlo,monospace;
+  text-transform:uppercase;letter-spacing:.06em;display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 2rem}
+nav.lessons a{padding:.38em .75em;border:1px solid var(--line);border-radius:6px;
+  background:#fff;color:var(--ink);text-decoration:none}
+nav.lessons a:hover{border-color:var(--accent);color:var(--accent)}
+nav.lessons .here{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+/* quiz */
+.quiz-item{border:1px solid var(--line);border-radius:10px;padding:.9rem 1.05rem;margin:1rem 0;background:#fff}
+.quiz-item .q{font-weight:bold}
+.quiz-item .opts{display:flex;flex-direction:column;gap:.45rem;margin-top:.6rem}
+.quiz-item button{font:inherit;text-align:left;border:1px solid var(--line);background:#faf8f1;
+  border-radius:8px;padding:.55rem .8rem;cursor:pointer}
+.quiz-item button:hover:not(:disabled){border-color:var(--accent)}
+.quiz-item button.right:disabled{border-color:var(--good);background:var(--good-soft);color:var(--good)}
+.quiz-item button.wrong:disabled{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.quiz-item .fb{display:none;margin-top:.6rem;font-size:.9rem;border-radius:6px;padding:.4rem .6rem}
+.quiz-item .fb.show{display:block;background:var(--card)}
+/* laboratorio de patrones — usado por assets/gate-lab.js */
+.lab{border:1px solid var(--line);border-radius:10px;background:#fff;padding:.9rem 1.05rem;margin:1.1rem 0}
+.lab-title{font:700 .78rem/1 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:.5rem}
+.lab label{display:block;font:0.78rem/1.4 ui-monospace,Menlo,monospace;color:var(--muted);margin:.55rem 0 .2rem}
+.lab textarea,.lab input{width:100%;font:.85rem/1.5 ui-monospace,Menlo,monospace;background:var(--code-bg);
+  border:1px solid var(--line);border-radius:6px;padding:.5rem .6rem;color:var(--ink)}
+.lab textarea{resize:vertical;min-height:7.5rem}
+.lab .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.55rem 0}
+.lab .chips button{font:.78rem ui-monospace,Menlo,monospace;background:#faf8f1;border:1px solid var(--line);
+  border-radius:99px;padding:.25em .7em;cursor:pointer;color:var(--ink)}
+.lab .chips button:hover{border-color:var(--accent);color:var(--accent)}
+.lab .verdict{margin-top:.6rem;border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;font-size:.92rem;background:var(--card)}
+.lab .verdict b{font-family:ui-monospace,Menlo,monospace}
+.lab .verdict.ask{border-color:var(--warn);background:var(--warn-soft)}
+.lab .verdict.pass{border-color:var(--good);background:var(--good-soft)}
+.lab .verdict.err{border-color:var(--bad);background:var(--bad-soft)}
+/* checklist de práctica */
+.check{list-style:none;padding-left:0}
+.check li{display:flex;gap:.6rem;align-items:flex-start;margin:.45rem 0}
+.check input{margin-top:.35rem;accent-color:var(--accent)}
+/* pie de "pregunta a tu agente" */
+footer.ask{border-top:3px solid var(--ink);margin-top:3.5rem;padding-top:1rem;font-size:.95rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{font-size:12pt}main{max-width:100%}.quiz-item button{cursor:default}}

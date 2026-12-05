@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 3 · Lo que ganas con pi</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+<header class="course">
+  <div class="course-kicker">Adopción de pi-agent · Lección 3 de 5</div>
+  <h1>Lo que pi te permite y Claude no</h1>
+  <p class="muted">El contra-ataque sólido: dónde pi es más profundo, más abierto y más automatizable que Claude. Aquí es donde la adopción deja de ser una renuncia y se vuelve una ganancia estructural.</p>
+</header>
+
+<nav class="lessons">
+  <a href="0001-generalidades.html">1 · Generalidades</a>
+  <a href="0002-lo-que-pierdes.html">2 · Lo que pierdes</a>
+  <a class="here" href="0003-lo-que-ganas.html">3 · Lo que ganas</a>
+  <a href="0004-resumen.html">4 · Resumen</a>
+  <a href="0005-tu-primer-gate.html">5 · Práctica: gate</a>
+  <a href="../reference/pi-vs-claude-matrix.html">Matriz</a>
+  <a href="../reference/extensiones-cheatsheet.html">Chuleta · Extensiones</a>
+</nav>
+
+<h2>1 · Extensiones: el plug-in más profundo que hay</h2>
+<p>Los <b>hooks</b> de Claude te dan categorías discretas por shell-out (JSON stdin/stdout). Las <b>extensiones</b> de pi corren <b>dentro del proceso</b>, en TypeScript, con el API entero (<a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">extensions.md</a>). Puedes en una extensión:</p>
+<ul class="tight">
+<li><code>pi.registerTool()</code> / <code>registerCommand()</code> / <code>registerShortcut()</code> / <code>registerFlag()</code>.</li>
+<li><code>pi.registerProvider()</code> (añade/cambia proveedores y modelos) y <code>registerMcpServer()</code>.</li>
+<li>Escuchar <b>eventos</b>: <code>tool_call</code> (bloquear/mutar), <code>session_before_compact</code> (compacción custom), <code>turn_end</code>/<code>agent_settled</code> (post-procesar), <code>input</code> (transformar prompts), <code>message_end</code>, <code>model_select</code>…</li>
+<li>Interactuar con el humano: <code>ctx.ui.select()</code>, <code>confirm()</code>, <code>input()</code>, <code>editor()</code>, e incluso <b>UI propia</b> con <code>ctx.ui.custom()</code> y componentes.</li>
+<li>Render: transformers de Markdown, renderers de mensajes/entradas, footer/status/widgets custom.</li>
+</ul>
+<p>Un ejemplo de referencia: <code>permission-gate.ts</code> (bloquear <code>rm -rf</code>), <code>git-checkpoint.ts</code> (stash cada turno), <code>custom-compaction.ts</code>. Lo que en Claude es «no hay hook para eso» en pi es otro handler de evento.</p>
+<div class="card tip">Carga inmediata: ponlas en <code>~/.pi/agent/extensions/</code> (global) o <code>.pi/extensions/</code> (proyecto) y recarga con <code>/reload</code> sin salir.</div>
+
+<h2>2 · Paquetes + galería (≈ tu marketplace)</h2>
+<p><code>pi install npm:@scope/x</code>, <code>git:github.com/…</code> o <code>./local</code>; <code>pi list</code>, <code>pi remove</code>, <code>pi update --extensions</code>. Un paquete agrupa extensiones/skills/templates/temas y puede tener dependencias y changelog. La <a href="https://pi.dev/packages">galería pi.dev/packages</a> (keyword <code>pi-package</code>) es el análogo joven del marketplace. Distribuye los tuyos por npm/git.</p>
+
+<h2>3 · Automatización headless y codemode</h2>
+<ul class="tight">
+<li><b>cinco interfaces</b>: <code>pi -p</code> (texto final), <code>--mode json</code> (eventos JSONL), <code>--mode rpc</code> (bidireccional), SDK (embebido). Claude no te expone un API de eventos tan completo (<a href="https://github.com/earendil-works/pi/blob/main/docs/cli-integration.md">cli-integration.md</a>).</li>
+<li><b>codemode</b>: scripts JS en sandbox QuickJS que llaman a las tools (<code>tools.*</code>) en paralelo y filtran antes de que el modelo vea el resultado; además <b>modelos no-LLM</b> (<code>models.classify()</code>, <code>generateImages()</code>).</li>
+<li><b>Ambiente del sesión para scripts</b>: las tools <code>bash</code> inyectan <code>PI_SESSION_ID</code>, <code>PI_SESSION_FILE</code>, <code>PI_PROVIDER</code>, <code>PI_MODEL</code>…</li>
+</ul>
+
+<h2>4 · Providers multi y OpenRouter nativo</h2>
+<p>40+ proveedores con <code>/login</code> o API key (<code>ANTHROPIC_API_KEY</code>, <code>OPENROUTER_API_KEY</code>, Gemini, Groq, llama.cpp local…), <b>virtual models</b> que rutean por tarea, y un <code>models.json</code> para endpoints compatibles. Si usas OpenRouter, <code>openRouterRouting</code> controla el routing por proveedor aguas arriba. Cambiar de proveedor no cambia sesión, recursos ni ficheros.</p>
+
+<h2>5 · Sesión-árbol, /share y export (rewind mejorado)</h2>
+<p>El árbol de sesión es la mayor diferencia de paradigma: <code>/tree</code> navega ramas (con <b>labels</b> como bookmarks y resúmenes de la rama que dejas), <code>/fork</code>/<code>/clone</code> copian historial a un fichero nuevo. Compartes con <code>/share</code> (viewer Radius o gist privado) o <code>/export</code> HTML/JSONL. La rama abandonada no se pierde: se resume.</p>
+
+<h2>6 · El resto del lote</h2>
+<ul class="tight">
+<li><b>Prompt templates</b>: un <code>.md</code> crea un comando <code>/revisar</code> con argumentos <code>$1</code>, <code>${@:-…}</code>.</li>
+<li><b>Themes</b>: paleta JSON por rol de color, también en las exportaciones HTML.</li>
+<li><b>Cache warming</b>: mantiene el prompt cache caliente hasta 30 min ocioso cuando compensa (<code>cacheWarming</code>).</li>
+<li><b>MCP con exposures</b>: cada servidor en <code>codemode</code>/<code>deferred</code>/<code>direct</code>/<code>hidden</code>, OAuth, <code>pi mcp add/list/login</code> desde shell, y migración copiando tu <code>mcpServers</code> de Claude Code.</li>
+<li><b>Usage</b>: footer con tokens/coste en vivo + <code>/session</code> con el detalle de la sesión.</li>
+<li><b>Contexto inspeccionable</b>: <code>ctx.getContextUsage()</code> y el terreno de los event files para extensiones.</li>
+</ul>
+
+<h2>Práctica · la extensión que demuestra el poder</h2>
+
+<div class="quiz-item" data-ok="¡Correcto! Codemode corre scripts JS en sandbox que llaman tools y filtran antes del modelo." data-no="No exacto." data-hint="¿Qué corre dentro de pi en un sandbox QuickJS?">
+  <div class="q">1. ¿Qué es codemode en pi?</div>
+  <div class="opts">
+    <button data-correct="false">Un modo TUI de solo lectura</button>
+    <button data-correct="true">Scripts JS que llaman tools en paralelo</button>
+    <button data-correct="false">Un paquete de MCP remoto</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! pi.on(&#39;tool_call&#39;, …) puede bloquear o mutar antes de que se ejecute." data-no="No exacto." data-hint="¿Cuál evento intercepta llamadas?">
+  <div class="q">2. Para bloquear un comando destructivo, ¿qué escucha tu extensión?</div>
+  <div class="opts">
+    <button data-correct="true">tool_call</button>
+    <button data-correct="false">message_start</button>
+    <button data-correct="false">model_select</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! pi -p / --mode json / --mode rpc y el SDK." data-no="No exacto." data-hint="¿Qué revisa un pipeline?">
+  <div class="q">3. ¿Con qué automatizas un flujo de revisión por script?</div>
+  <div class="opts">
+    <button data-correct="false">Solo con la TUI interactiva</button>
+    <button data-correct="false">Con /share en bucle</button>
+    <button data-correct="true">pi -p o --mode json/rpc</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="card primary"><b>Desafío (15 min):</b> escribe una extensión mínima <code>gate.ts</code>: en <code>tool_call</code>, si <code>bash</code> contiene <code>rm -rf</code>, devuelve <code>{ block: true, reason: "bloqueado" }</code>. Pruébala con <code>pi -e ./gate.ts</code>. Es el mismo esqueleto de algún gate que ya quieras.</div>
+
+<h2>Fuente primaria</h2>
+<div class="card primary">
+<p><b><a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">Extensions</a></b> y <b><a href="https://github.com/earendil-works/pi/blob/main/docs/cli-integration.md">CLI Integration</a></b>. La primera es larga (páginas de eventos), léela en dos sentadas: la sección <em>Events</em> y la tabla de ejemplos al final. La segunda te da la decisión interfaz por tarea.</p>
+</div>
+
+<footer class="ask">
+<p><b>Pregunta a tu agente:</b> dime qué automatización o integración quieres enganchar (una review de PR, el volcado de usage a tu wiki, un MCP propio) y te armo la extensión o el pipeline <code>--mode json</code> concreto.</p>
+</footer>
+</main>
+</body>
+</html>

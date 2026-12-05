@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chuleta · Extensiones de pi</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<header class="course">
+  <div class="course-kicker">Referencia · comprimido de la práctica</div>
+  <h1>Extensiones de pi</h1>
+  <p class="muted">Anatomía, eventos, contrato de <code>tool_call</code>, modos y tres recetas. Verificado contra los docs de pi 1.8.0 (<a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">docs/extensions.md</a>). Vuelve aquí en cada práctica.</p>
+</header>
+
+<nav class="lessons">
+  <a href="../lessons/0005-tu-primer-gate.html">5 · Práctica: gate</a>
+  <a href="../reference/pi-vs-claude-matrix.html">Matriz pi ↔ Claude</a>
+</nav>
+
+<h2>Anatomía</h2>
+<pre><code>import { isToolCallEventType, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+export default function (pi: ExtensionAPI) {
+  pi.on("tool_call", async (event, ctx) =&gt; { /* … */ });
+}</code></pre>
+<ul class="tight">
+<li>Una extensión corre <b>dentro</b> del proceso de pi, con tus permisos: solo fuentes de confianza.</li>
+<li>Errores: se registran y el agente sigue… salvo en <code>tool_call</code>, donde un error <b>bloquea</b> la tool (fail-safe).</li>
+<li>Fábrica async válida: <code>export default async function (pi) {}</code> para trabajo de arranque.</li>
+</ul>
+
+<h2>API que usarás más tarde</h2>
+<table>
+<thead><tr><th>Llamada</th><th>Para</th></tr></thead>
+<tbody>
+<tr><td><code>pi.registerTool()</code></td><td>Herramienta nueva para el LLM (con schema TypeBox y <code>renderResult</code>)</td></tr>
+<tr><td><code>pi.registerCommand()</code></td><td>Comando <code>/mío</code> con handler</td></tr>
+<tr><td><code>pi.appendEntry()</code></td><td>Estado propio que sobrevive a reinicios y respeta el árbol de sesión</td></tr>
+<tr><td><code>pi.appendUsage()</code></td><td>Coste/tokens de trabajo externo (p. ej. un subagente) en footer y <code>/session</code> — nuevo en 1.8.0</td></tr>
+<tr><td><code>pi.sendUserMessage()</code> / <code>pi.sendMessage()</code></td><td>Inyectar turnos del usuario o mensajes propios</td></tr>
+<tr><td><code>ctx.compact()</code>, <code>ctx.fork()</code>, <code>ctx.navigateTree()</code></td><td>Control programático de la sesión desde un comando</td></tr>
+</tbody>
+</table>
+
+<h2>Dónde ponerla y cómo recargarla</h2>
+<table>
+<thead><tr><th>Ubicación</th><th>Alcance</th></tr></thead>
+<tbody>
+<tr><td><code>~/.pi/agent/extensions/*.ts</code> · <code>*/index.ts</code> · <code>*/package.json</code> con <code>pi.extensions</code></td><td>Global, todos los proyectos</td></tr>
+<tr><td><code>.pi/extensions/…</code> (mismas formas)</td><td>Proyecto, <b>solo tras confiar</b> en el proyecto</td></tr>
+<tr><td><code>settings.json</code> → rutas extra</td><td>Lo que declares</td></tr>
+</tbody>
+</table>
+<ul class="tight">
+<li>Descubrimiento a un nivel de profundidad; los paquetes grandes declaran entradas en <code>package.json</code>.</li>
+<li><code>/reload</code> recarga en caliente lo <b>auto-descubierto</b>; no se puede recargar mientras el agente trabaja.</li>
+<li><code>pi -e ./ruta.ts</code> (o <code>--extension</code>) para probar sin instalar; <code>-ne</code> desactiva todo lo descubierto.</li>
+<li><code>pi --help</code> muestra también los flags que registran tus extensiones.</li>
+</ul>
+
+<h2>Eventos que importan (mapa mínimo)</h2>
+<table>
+<thead><tr><th>Evento</th><th>Cuándo</th><th>Puede</th></tr></thead>
+<tbody>
+<tr><td><code>tool_call</code></td><td>Antes de ejecutar una herramienta</td><td><b>Bloquear</b>, mutar <code>event.input</code></td></tr>
+<tr><td><code>tool_result</code></td><td>Tras ejecutarla, antes de devolverla</td><td>Parchear el resultado (middleware)</td></tr>
+<tr><td><code>user_bash</code></td><td>Comandos <code>!</code> / <code>!!</code> del humano</td><td>Interceptar y sustituir el backend</td></tr>
+<tr><td><code>input</code></td><td>Texto del usuario, antes de skills/templates</td><td>Transformar o manejar sin LLM</td></tr>
+<tr><td><code>session_start</code> / <code>session_shutdown</code></td><td>Arranque, reload, new, resume, fork</td><td>Cargar estado, avisar, limpiar</td></tr>
+<tr><td><code>session_before_compact</code></td><td>Antes de compactar</td><td>Resumen propio (o vetar)</td></tr>
+<tr><td><code>turn_end</code> / <code>agent_end</code> / <code>agent_settled</code></td><td>Fin de turno / de agente / de todo</td><td>Métricas, checkpoints, avisos</td></tr>
+<tr><td><code>project_trust</code></td><td>Antes de cargar recursos del proyecto</td><td>Decidir confianza (o dejar decidir)</td></tr>
+<tr><td><code>model_select</code>, <code>thinking_level_select</code></td><td>Cambio de modelo/nivel</td><td>Reaccionar, registrar</td></tr>
+</tbody>
+</table>
+<p class="muted">El ciclo completo (con diagrama y orden de handlers) está en <a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md#lifecycle-overview">Lifecycle Overview</a>. Los handlers corren en orden de carga y registro; un bloqueo corta la ejecución normal (nadie lo «des-bloquea» después). La doc lo dice explícito: <i>gate handlers should fail closed when their safety decision cannot be made</i>.</p>
+
+<h2>Contrato de <code>tool_call</code></h2>
+<pre><code>pi.on("tool_call", async (event, ctx) =&gt; {
+  // event.toolName · event.toolCallId · event.input (mutable)
+  if (isToolCallEventType("bash", event)) { /* event.input.command tipado */ }
+
+  event.input.command = `source ~/.profile\n${event.input.command}`;  // parchear
+  return { block: true, reason: "…", terminate: true };               // o undefined = pasar
+});</code></pre>
+<ul class="tight">
+<li>Devolver <code>undefined</code> (nada) = <b>no opino</b> → se ejecuta.</li>
+<li><code>reason</code> llega al modelo: úsalo para que pueda corregir el rumbo.</li>
+<li><code>terminate: true</code> corta el agente antes, pero solo si <b>todas</b> las llamadas del lote terminan así.</li>
+<li>Las mutaciones de <code>event.input</code> son reales y no se re-validan; los handlers posteriores las ven.</li>
+<li>En paralelo, las llamadas hermanas se preflightan en secuencia pero <code>ctx.sessionManager</code> puede no ver sus resultados.</li>
+</ul>
+
+<h2>Hablar con el humano: <code>ctx.ui</code></h2>
+<table>
+<thead><tr><th>Necesitas</th><th>Usa</th></tr></thead>
+<tbody>
+<tr><td>Preguntar sí/no (bloqueante)</td><td><code>await ctx.ui.confirm(título, mensaje)</code> → boolean</td></tr>
+<tr><td>Elegir de una lista</td><td><code>await ctx.ui.select(título, opciones)</code></td></tr>
+<tr><td>Texto libre / multilínea</td><td><code>ctx.ui.input()</code> / <code>ctx.ui.editor()</code></td></tr>
+<tr><td>Aviso no bloqueante</td><td><code>ctx.ui.notify(msg, "info" | "warning" | "error")</code></td></tr>
+<tr><td>Estado persistente / widget / cabecera</td><td><code>setStatus</code>, <code>setWidget</code>, factorías de componente</td></tr>
+<tr><td>Pantalla propia</td><td><code>ctx.ui.custom()</code> (solo <code>ctx.mode === "tui"</code>)</td></tr>
+</tbody>
+</table>
+
+<h2>Modos: cuándo hay humano</h2>
+<table>
+<thead><tr><th>Modo</th><th><code>ctx.mode</code></th><th><code>ctx.hasUI</code></th><th>Nota</th></tr></thead>
+<tbody>
+<tr><td>Interactiva</td><td><code>"tui"</code></td><td>true</td><td>Todo disponible</td></tr>
+<tr><td><code>--mode rpc</code></td><td><code>"rpc"</code></td><td>true</td><td>Diálogos por protocolo JSON; <code>custom()</code> no</td></tr>
+<tr><td><code>--mode json</code></td><td><code>"json"</code></td><td>false</td><td>UI = no-op</td></tr>
+<tr><td><code>-p</code></td><td><code>"print"</code></td><td>false</td><td>Las extensiones corren, no pueden preguntar</td></tr>
+</tbody>
+</table>
+<p><b>Regla:</b> si tu extensión decide algo con un diálogo, añade la rama <code>!ctx.hasUI</code> y elige el lado seguro. Si no, es fail-open en CI.</p>
+
+<h2>Tres recetas</h2>
+<h3>1 · Gate de bash (confirmar lo peligroso)</h3>
+<pre><code>const PELIGRO = [/\brm\s+-[a-z]*[rf]/i, /\bsudo\b/i, /git\s+push\b.*--force/i];
+
+pi.on("tool_call", async (event, ctx) =&gt; {
+  if (!isToolCallEventType("bash", event)) return;
+  if (!PELIGRO.some((re) =&gt; re.test(event.input.command))) return;
+  if (!ctx.hasUI) return { block: true, reason: "Peligroso sin UI" };
+  if (!(await ctx.ui.confirm("Comando peligroso", event.input.command)))
+    return { block: true, reason: "Bloqueado por el usuario" };
+});</code></pre>
+
+<h3>2 · Paths protegidos (write / edit)</h3>
+<pre><code>const PROTEGIDOS = [".env", ".git/", "node_modules/"];
+
+pi.on("tool_call", (event, ctx) =&gt; {
+  if (event.toolName !== "write" &amp;&amp; event.toolName !== "edit") return;
+  const path = event.input.path as string;
+  if (!PROTEGIDOS.some((p) =&gt; path.includes(p))) return;
+  return { block: true, reason: `Path "${path}" protegido` };
+});</code></pre>
+
+<h3>3 · Auditoría (registrar cada llamada)</h3>
+<pre><code>import { appendFileSync } from "node:fs";
+
+pi.on("tool_call", (event) =&gt; {
+  appendFileSync("/tmp/pi-audit.log",
+    `${new Date().toISOString()}\t${event.toolName}\t${JSON.stringify(event.input)}\n`);
+});</code></pre>
+<p class="muted">Devuelve <code>undefined</code> siempre: auditar no debe bloquear. Para cerrar recursos vivos (timers, sockets) escucha <code>session_shutdown</code>.</p>
+
+<h2>Depurar</h2>
+<ul class="tight">
+<li><code>ctx.ui.notify()</code> para ver pasar eventos; <code>console.log</code> va al log del proceso, no a la TUI.</li>
+<li>¿No carga? Proyecto sin confiar, archivo fuera de un directorio auto-descubierto, o falta <code>/reload</code>.</li>
+<li>¿Bloquea de más? Prueba patrones en el <a href="../lessons/0005-tu-primer-gate.html">laboratorio de la lección 5</a> antes de tocar la sesión.</li>
+<li>¿Necesitas el original? <a href="https://github.com/earendil-works/pi/blob/main/examples/extensions/">examples/extensions/</a> — <code>permission-gate.ts</code>, <code>protected-paths.ts</code>, <code>dirty-repo-guard.ts</code>, <code>subagent/</code>, <code>plan-mode/</code>.</li>
+</ul>
+
+<p><a href="../lessons/0005-tu-primer-gate.html">← Lección 5 · Tu primer gate</a> · <a href="../lessons/0004-resumen.html">Lección 4 · Resumen</a></p>
+</main>
+</body>
+</html>

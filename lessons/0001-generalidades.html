@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 1 · pi en 20 minutos</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+<header class="course">
+  <div class="course-kicker">Adopción de pi-agent · Lección 1 de 5</div>
+  <h1>Generalidades: pi en 20 minutos</h1>
+  <p class="muted">Qué es pi, qué piezas lo forman, dónde vive la configuración y cómo arrancar una sesión real. Al terminar sabrás orientarte en la TUI sin consultar la doc.</p>
+</header>
+
+<nav class="lessons">
+  <a class="here" href="0001-generalidades.html">1 · Generalidades</a>
+  <a href="0002-lo-que-pierdes.html">2 · Lo que pierdes</a>
+  <a href="0003-lo-que-ganas.html">3 · Lo que ganas</a>
+  <a href="0004-resumen.html">4 · Resumen</a>
+  <a href="0005-tu-primer-gate.html">5 · Práctica: gate</a>
+  <a href="../reference/pi-vs-claude-matrix.html">Matriz</a>
+  <a href="../reference/extensiones-cheatsheet.html">Chuleta · Extensiones</a>
+</nav>
+
+<p>El objetivo del curso: adoptar <b>pi-agent</b> sin perder productividad viniendo de Claude Code. El truco es cambiar la pregunta de «¿tiene lo de Claude?» a «¿qué piezas forman pi y cómo las ensamblo?» — porque en pi casi todo es composición, no una caja cerrada.</p>
+
+<h2>La identidad: minimal, extensible, tuyo</h2>
+<p>El README de pi lo dice literal:</p>
+<blockquote>
+<p>“Pi ships with powerful defaults but <b>skips features like sub-agents and plan mode</b>. Ask Pi to build what you want, or install a package that does it your way.”</p>
+</blockquote>
+<p>Donde Claude te vende funciones hechas (<a href="https://github.com/earendil-works/pi/blob/main/README.md">README</a>), pi te da una <b>máquina de ensamblar</b>: mismo núcleo, cinco interfaces, y un sistema de recursos que compones a tu gusto. Esto define límites reales (lo verás en la <a href="0002-lo-que-pierdes.html">lección 2</a>) y ventajas reales (<a href="0003-lo-que-ganas.html">lección 3</a>).</p>
+
+<h2>La arquitectura mental (5 ideas)</h2>
+
+<h3>1 · La sesión es un árbol, no una línea</h3>
+<p>Una sesión es un fichero JSONL de <b>entradas en árbol</b>. Cada rama es una historia alternativa; varias ramas viven en la misma sesión. La rama activa alimenta el siguiente turno del modelo (<a href="https://github.com/earendil-works/pi/blob/main/docs/how-pi-works.md">how-pi-works</a>). Por eso <code>/tree</code>, <code>/fork</code> y <code>/clone</code> son de primera clase: volver «atrás» no borra la rama que dejas, la resume.</p>
+
+<h3>2 · El contexto se compone de cuatro fuentes</h3>
+<ul class="tight">
+<li><b>La rama activa</b> de la sesión (mensajes, tools).</li>
+<li><b>Context files</b>: pi lee <code>AGENTS.md</code>, <code>CLAUDE.md</code> y <code>AGENTS.override.md</code> desde el agent-dir y los ancestros. <span class="tag ok">un CLAUDE.md se lee igual</span></li>
+<li><b>Skills</b>, cargadas “perezosas”: solo el nombre y descripción van en el prompt; el contenido completo se lee cuando la tarea lo pide (<code>/skill:nombre</code> lo fuerza).</li>
+<li><b>Tool declarations</b> + prompt templates expandidos antes de enviar.</li>
+</ul>
+
+<h3>3 · Los recursos son composición</h3>
+<p>Cuatro tipos de recurso, cada uno con su directorio en <code>~/.pi/agent/</code> (global) y <code>.pi/</code> (proyecto): <b>extensiones</b> (<code>extensions/</code>), <b>skills</b> (<code>skills/</code>), <b>prompt templates</b> (<code>prompts/</code>), <b>themes</b> (<code>themes/</code>). Se pueden agrupar en <b>pi packages</b> instalables con <code>pi install</code>.</p>
+
+<h3>4 · Cinco interfaces sobre el mismo motor</h3>
+<table>
+<thead><tr><th>Interfaz</th><th>Cuándo</th></tr></thead>
+<tbody>
+<tr><td>TUI <code>pi</code></td><td>Tú en el terminal, sesión interactiva (por defecto).</td></tr>
+<tr><td>Print <code>pi -p "…"</code></td><td>Un prompt, el texto final a stdout, y sale. Para pipelines y scripts.</td></tr>
+<tr><td>JSON <code>pi --mode json "…"</code></td><td>Eventos JSONL a stdout (progreso estructurado).</td></tr>
+<tr><td>RPC <code>pi --mode rpc</code></td><td>Subproceso de larga vida, control bidireccional por JSONL stdin/stdout.</td></tr>
+<tr><td>SDK (<code>@earendil-works/pi-coding-agent</code>)</td><td>pi embebido en un proceso Node/Bun, API TypeScript directa.</td></tr>
+</tbody>
+</table>
+<p>El mismo agente, sesiones, recursos y tools en las cinco. Esto es nueva superficie que Claude no te da igual de abierta (<a href="https://github.com/earendil-works/pi/blob/main/docs/cli-integration.md">cli-integration</a>).</p>
+
+<h3>5 · Configuración en dos capas + trust</h3>
+<p>Usuario: <code>~/.pi/agent/settings.json</code>, <code>keybindings.json</code>, <code>mcp.json</code>, <code>models.json</code>, <code>auth.json</code>. Proyecto: <code>.pi/settings.json</code> y demás, que <b>solo cargan tras darle trust al proyecto</b>. El trust se decide con el prompt inicial, con <code>/trust</code>, o con <code>--approve</code>. La config global se edita con <code>/settings</code> o pidiéndole a pi que la cambie (hay esquema JSON en <code>pi.dev/schemas/settings.schema.json</code>).</p>
+
+<h2>Comandos y teclas que usas sí o sí</h2>
+<table>
+<thead><tr><th>Acción</th><th>pi</th><th>Análogo mental</th></tr></thead>
+<tbody>
+<tr><td>Abrir selector de modelo</td><td><code>/model</code> · <code>Ctrl+L</code></td><td>claude `/model`</td></tr>
+<tr><td>Ciclar modelo / thinking</td><td><code>Ctrl+P</code> · <code>Shift+Tab</code></td><td>cambiar modelo</td></tr>
+<tr><td>Expandir/comprimir salida de tools</td><td><code>Ctrl+O</code></td><td>ver tool calls</td></tr>
+<tr><td>Mostrar/ocultar thinking</td><td><code>Ctrl+T</code></td><td>ver razonamiento</td></tr>
+<tr><td>Añadir fichero/imagen al prompt</td><td><code>@</code> · pegar imagen</td><td>`@path`</td></tr>
+<tr><td>Run de terminal con/sin output</td><td><code>!</code> / <code>!!</code></td><td>`!cmd`</td></tr>
+<tr><td>Editor externo</td><td><code>Ctrl+G</code></td><td>`/editor`</td></tr>
+<tr><td>Interrumpir</td><td><code>Esc</code></td><td>Esc</td></tr>
+<tr><td>Cola de follow-up</td><td><code>Alt+Enter</code> · devolver <code>Alt+Up</code></td><td>steering/follow-up</td></tr>
+<tr><td>Menú de comandos</td><td><code>/</code></td><td>`/`</td></tr>
+</tbody>
+</table>
+
+<p>Sesiones y contexto: <code>/new</code> <code>/resume</code> <code>/name</code> <code>/session</code> (fichero, id, mensajes, tokens, coste) <code>/tree</code> <code>/fork</code> <code>/clone</code> <code>/compact</code> <code>/export</code> <code>/share</code> <code>/import</code>. Sistema: <code>/settings</code> <code>/model</code> <code>/login</code> <code>/mcp</code> <code>/trust</code> <code>/reload</code> <code>/hotkeys</code> <code>/bug</code>. Referencia completa en <a href="https://github.com/earendil-works/pi/blob/main/docs/slash-commands.md">slash-commands</a>.</p>
+
+<div class="card tip"><b>Migración fácil:</b> las skills que ya tengas (<code>~/.agents/skills/*</code>) son la misma <a href="https://agentskills.io/specification">spec Agent Skills</a> que pi implementa, y pi las descubre; tu <code>CLAUDE.md</code> se lee tal cual. No reescribes nada <em>de entrada</em>.</div>
+
+<h2>Práctica · comprueba que el mapa te queda</h2>
+
+<div class="quiz-item" data-ok="¡Correcto! JSON y RPC emiten eventos/control JSONL; -p solo texto final." data-no="No exacto. Revisa las cinco interfaces." data-hint="¿Cuál produce eventos JSONL?" data-constant="">
+  <div class="q">1. Para automatizar con progreso estructurado (eventos por línea), ¿qué modo usas?</div>
+  <div class="opts">
+    <button data-correct="false">pi -p &#34;tarea&#34;</button>
+    <button data-correct="true">pi --mode json &#34;tarea&#34;</button>
+    <button data-correct="false">pi --mode text &#34;tarea&#34;</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! .pi/ carga solo tras trust; la global en ~/.pi/agent." data-no="No exacto. Piensa en trust y en las dos capas." data-hint="¿Cuál exige trust del proyecto?">
+  <div class="q">2. ¿Dónde vive la configuración de un proyecto en pi?</div>
+  <div class="opts">
+    <button data-correct="false">~/.pi/agent/settings.json</button>
+    <button data-correct="true">.pi/settings.json (tras trust)</button>
+    <button data-correct="false">./.claude/settings.json</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! /resume abre el selector; -c reanuda la última." data-no="No exacto. Hay dos comandos distintos." data-hint="¿Cuál reanuda la sesión más reciente del directorio?">
+  <div class="q">3. ¿Cómo reanudas la última sesión del directorio actual?</div>
+  <div class="opts">
+    <button data-correct="true">pi --continue (-c)</button>
+    <button data-correct="false">pi --new</button>
+    <button data-correct="false">pi --session-dir</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="card primary"><b>Desafío (5 min):</b> entra en un repo real de tu elección y corre <code>pi</code>. Haz <code>/session</code>, <code>/hotkeys</code>, <code>@</code> para adjuntar un fichero, y <code>/export</code> a HTML. Luego <code>pi -p &#34;resume este repo en 3 frases&#34;</code> para ver el modo print.</div>
+
+<h2>Fuente primaria</h2>
+<div class="card primary">
+<p><b><a href="https://github.com/earendil-works/pi/blob/main/docs/how-pi-works.md">How Pi Works</a></b> — 49 líneas, léelo entero. Explica el bucle de agente, el árbol de sesión, el armado del contexto y las interfaces. Es el modelo mental que usan todas las lecciones siguientes.</p>
+</div>
+
+<footer class="ask">
+<p><b>Pregunta a tu agente:</b> si algo de la arquitectura no te encaja (¿qué entra en la rama activa?, ¿cómo resuelve pi un <code>CLAUDE.md</code> en un trabajo?), pregúntame aquí. También puedes pedirme que abra <code>pi</code> en un repo concreto y te pase el arranque.</p>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 2 · Qué hacías con Claude y no podrás hacer con pi</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+<header class="course">
+  <div class="course-kicker">Adopción de pi-agent · Lección 2 de 5</div>
+  <h1>Lo que pierdes (y cómo sustituirlo)</h1>
+  <p class="muted">Las funciones de Claude sin equivalente directo en pi: qué eran, por qué faltan en pi y qué opción real tienes. La regla de oro: en pi casi todo hueco se tapa con una extensión o un paquete.</p>
+</header>
+
+<nav class="lessons">
+  <a href="0001-generalidades.html">1 · Generalidades</a>
+  <a class="here" href="0002-lo-que-pierdes.html">2 · Lo que pierdes</a>
+  <a href="0003-lo-que-ganas.html">3 · Lo que ganas</a>
+  <a href="0004-resumen.html">4 · Resumen</a>
+  <a href="0005-tu-primer-gate.html">5 · Práctica: gate</a>
+  <a href="../reference/pi-vs-claude-matrix.html">Matriz</a>
+  <a href="../reference/extensiones-cheatsheet.html">Chuleta · Extensiones</a>
+</nav>
+
+<p>El README de pi es transparente: <em>“skips features like sub-agents and plan mode.”</em> Esta lección recorre los huecos reales. Legenda para esta página: <span class="tag no">hueco</span> tapa con extensión/paquete · <span class="tag warn">cambia de paradigma</span> hay otra manera.</p>
+
+<h2>Huecos por diseño (sin equivalente)</h2>
+<table>
+<thead><tr><th>Función Claude</th><th>Estado en pi</th><th>Qué hacer</th></tr></thead>
+<tbody>
+<tr><td><b>Advisor</b></td><td><span class="tag no">hueco</span> No existe.</td><td>Elije tú modelo y thinking por sesión (<code>/model</code>, <code>/thinking</code>) o usa un <b>virtual model</b> que rutee por tarea.</td></tr>
+<tr><td><b>Insights / Recap</b> (dashboard web)</td><td><span class="tag no">hueco</span> Sin dashboard.</td><td><code>/session</code> da opción mensajes/tokens/coste; una extensión puede volcar estadísticas a donde quieras.</td></tr>
+<tr><td><b>Powerup</b> (agendar «mira esto luego»)</td><td><span class="tag no">hueco</span> No.</td><td>cron + <code>pi -p</code>/RPC, o una extensión con temporizador (<code>examples/extensions/file-trigger.ts</code> es la dirección).</td></tr>
+<tr><td><b>btw</b> (aviso asíncrono)</td><td><span class="tag no">hueco</span> No hay push.</td><td>Extensión que notifica al terminar (<code>examples/extensions/notify.ts</code>, OSC/native). Sin canal tipo móvil.</td></tr>
+<tr><td><b>Memoria automática</b> (<code>MEMORY.md</code>)</td><td><span class="tag no">hueco</span> No hay fichero que se autoactualice.</td><td>Contexto con <code>AGENTS.md</code>/<code>CLAUDE.md</code>/<code>SYSTEM.md</code>; si quieres memoria «viva», una extensión con <code>pi.appendEntry()</code> guarda estado persistente.</td></tr>
+<tr><td><b>LSP</b></td><td><span class="tag no">hueco</span> Ni Claude ni pi lo traen en el harness estándar.</td><td>Solo si lo usabas vía MCP/plugin: reprodúcelo como extensión o servidor MCP.</td></tr>
+<tr><td><b>Artefactos HTML</b> (web interactiva)</td><td><span class="tag no">hueco</span> No renderiza artefactos en web.</td><td><code>/export</code> (HTML de la sesión) y <code>/share</code> (viewer Radius o gist) sirven para compartir, no para el play-mode de Claude.</td></tr>
+<tr><td><b>Marketplace</b> centralizado</td><td><span class="tag warn">distinto</span> No hay marketplace; sí <b>galería</b> <code>pi.dev/packages</code> + <code>pi install npm:…</code>/<code>git:…</code>.</td><td>Busca en la galería (<code>pip</code> keyword) o en GitHub; pi.dev/packages es más joven que el ecosistema de Claude.</td></tr>
+<tr><td><b>Permisos por tool</b> (allow/deny prompt)</td><td><span class="tag warn">cambia</span> pi <b>no pregunta antes de cada tool call</b>.</td><td>Seguridad por <b>trust</b> + aislamiento real (contenedor/VM) + <b>gates de extensión</b>: ve el deep-dive abajo.</td></tr>
+</tbody>
+</table>
+
+<h2>Los tres «grandes» que más te van a doler</h2>
+
+<h3>1 · Sin subagentes (<code>list-agents</code>) ni <code>MEMORY.md</code> por subagente</h3>
+<p>pi ejecuta <b>una sesión</b> por proceso; no hay Jobs ni tarea en paralelo gestionada por pi. Memoria por subagente, innegociable como tal.</p>
+<ul>
+<li><b>Alternativa A — la filosofía pi:</b> en vez de subprocesos, usa el <b>árbol de sesión</b>: una sesión, ramas por línea de trabajo, resúmenes de rama. Menos paralelismo, más coherencia.</li>
+<li><b>Alternativa B — código:</b> ejemplo oficial <code>examples/extensions/subagent/</code> (spawnea agentes desde una tool) y <code>PI_CODEMODE_MAX_WORKERS</code> para trabajadores; <b>SDK/RPC</b> con varias sesiones en paralelo si vas en serio.</li>
+</ul>
+
+<h3>2 · Sin plan mode</h3>
+<p>No hay modo «lee y propón sin tocar». La salida oficial es literal: <em>“Ask Pi to build what you want”</em>. Hay un ejemplo completo <code>examples/extensions/plan-mode/</code> que implementa plan mode con <code>registerCommand</code> + <code>registerShortcut</code> + <code>registerFlag</code> + <code>setActiveTools</code> (desactiva tools de escritura). Puedes copiarlo, instalarlo como paquete, o pedirle a pi que te lo escriba.</p>
+
+<h3>3 · Sin permisos por herramienta — modelo de seguridad distinto</h3>
+<p>Claude te frena en cada tool call; pi asume que <b>tú decides el límite antes de arrancar</b>. Las tres capas:</p>
+<ol>
+<li><b>Project trust</b>: no carga config/recursos de un proyecto sin tu OK (<code>/trust</code>, <code>--approve</code>).</li>
+<li><b>Riesgo de sistema</b>: pi corre con tus permisos de SO; para trabajo no confiable, <b>contenedor/VM/sandbox</b> (docs/containerization.md). Es la barrera real.</li>
+<li><b>Gates de extensión</b>: una extensión escucha <code>tool_call</code> y bloquea/convierte a <code>ctx.ui.confirm(...)</code> (<code>examples/extensions/permission-gate.ts</code>, <code>protected-paths.ts</code>, <code>confirm-destructive.ts</code>). Puedes reconstruir tu «claude-permite/deniega» exacto.</li>
+</ol>
+<blockquote>Conclusión honesta: es cuestión de <b>confianza de configuración + barrera externa</b> en vez de aprobación por click. Más rápido cuando confías, más fino si no: pártelo con una gate.</blockquote>
+
+<h2>Un hueco que no es hueco: rewind</h2>
+<p><code>/rewind</code> no existe, pero la <a href="0001-generalidades.html">arquitectura de sesión-árbol</a> lo reemplaza con <b>ventaja</b>: <code>/tree</code> navega ramas, <code>/fork</code>/<code>/clone</code> materializan alternativas, y los <b>labels</b> (bookmarks) marcan checkpoints. No hay «deshacer unidireccional»; hay historia ramificada. Pertenece a la <a href="0003-lo-que-ganas.html">lección 3</a> como ganancia.</p>
+
+<div class="card warn"><b>Regla mental:</b> hueco ≠ imposible. En pi, un hueco son 10–80 líneas de TypeScript en <code>~/.pi/agent/extensions/</code> o un <code>pi install</code>. Lo que sí pierdes de verdad es el <em>primer y segundo</em> de madurez de esas funciones… y el ecosistema comercial que las acompaña.</div>
+
+<h2>Práctica · distingue hueco de «otra manera»</h2>
+
+<div class="quiz-item" data-ok="¡Correcto! El árbol de sesión con /tree y /fork es la vía pi." data-no="No exacto. pi no trae subagentes ni Jobs." data-hint="¿Qué ofrece pi como equivalente estructural?">
+  <div class="q">1. En pi, sin subagentes, ¿qué usas para explorar líneas alternativas de trabajo?</div>
+  <div class="opts">
+    <button data-correct="false">/agents y list-agents</button>
+    <button data-correct="false">MEMORY.md por rama</button>
+    <button data-correct="true">/tree, /fork y ramas</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! Tú decides el límite antes; los gates de extensión añaden confirmación." data-no="No exacto. Pi no pregunta tool a tool por defecto." data-hint="¿Cuál es el modelo de seguridad de pi?">
+  <div class="q">2. ¿Cómo proteges un comando destructivo en pi?</div>
+  <div class="opts">
+    <button data-correct="false">pi pregunta en cada tool call</button>
+    <button data-correct="true">trust + aislamiento + gate de extensión</button>
+    <button data-correct="false">allowlist global de comandos</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! plan-mode es un ejemplo de extensión oficial." data-no="No exacto. No hay plan mode built-in." data-hint="¿Dónde vive la implementación?">
+  <div class="q">3. pi trae plan mode para «solo leer y proponer»?</div>
+  <div class="opts">
+    <button data-correct="false">Sí, con /plan</button>
+    <button data-correct="true">No; existe el ejemplo plan-mode/</button>
+    <button data-correct="false">Solo en JSON mode</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="card primary"><b>Desafío (10 min):</b> abre el ejemplo <code>examples/extensions/plan-mode/</code> en el repo de pi y léelo 5 minutos. Identifica qué events usa (<code>tool_call</code>, <code>turn_end</code>…) y cómo desactiva <code>edit</code>/<code>write</code>. Ese es tu modelo para casi cualquier «feature que le falta a pi».</div>
+
+<h2>Fuente primaria</h2>
+<div class="card primary">
+<p><b><a href="https://github.com/earendil-works/pi/blob/main/README.md">README de pi</a></b> — la sección que declara qué se omite, y los ejemplos <b><a href="https://github.com/earendil-works/pi/tree/main/examples/extensions">examples/extensions</a></b> (subagent, plan-mode, permission-gate, notify). Cierra esta lección: ver el código es <em>la</em> manera de medir el tamaño real de cada hueco.</p>
+</div>
+
+<footer class="ask">
+<p><b>Pregunta a tu agente:</b> dime qué función de esta lista (o combinación) es la que más vas a echar de menos, y te doy el esqueleto de la extensión que la cubre, o te la genero para instalarla con <code>pi -e</code>.</p>
+</footer>
+</main>
+</body>
+</html>

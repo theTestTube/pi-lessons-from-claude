@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matriz pi ↔ Claude Code · Adopción de pi-agent</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+<header class="course">
+  <div class="course-kicker">Referencia · comprimido del curso</div>
+  <h1>Matriz pi ↔ Claude Code</h1>
+  <p class="muted">La esencia de las cuatro lecciones en una tabla: qué se conserva, qué se pierde y qué se gana. Vuelve aquí como chuleta de bolsillo. Fuente: docs oficiales de pi (redactada con 1.6.0; la práctica se verifica contra 1.8.0) y de Claude Code.</p>
+</header>
+
+<p>Leyenda: <span class="tag ok">= igual</span> <span class="tag warn">distinto</span> <span class="tag no">no hay</span></p>
+
+<h2>Agente: extensibilidad y configuración</h2>
+<table>
+<thead><tr><th>Claude Code</th><th>pi</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td><b>Skills</b> (spec Agent Skills)</td><td>Misma spec (<a href="https://agentskills.io/specification">agentskills.io</a>); lee <code>~/.agents/skills</code>, <code>.agents/skills</code>, <code>~/.pi/agent/skills</code>, <code>.pi/skills</code>; <code>/skill:nombre</code></td><td><span class="tag ok">igual</span></td></tr>
+<tr><td><b>Plugins</b></td><td><b>Extensiones</b> TypeScript en proceso: <code>registerTool</code>, <code>registerCommand</code>, <code>registerProvider</code>, <code>registerMcpServer</code>, eventos, TUI propia</td><td><span class="tag warn">distinto</span></td></tr>
+<tr><td><b>Marketplaces</b></td><td>Sin marketplace; <b>paquetes</b> por npm/git/local (<code>pi install</code>) + galería <a href="https://pi.dev/packages">pi.dev/packages</a></td><td><span class="tag warn">distinto</span></td></tr>
+<tr><td><b>MCP</b></td><td>Sí: <code>mcp.json</code> (global y proyecto), OAuth, <code>pi mcp add/list/login</code>, exposures (codemode/deferred/direct), migración desde Claude Code</td><td><span class="tag ok">igual</span></td></tr>
+<tr><td><b>Hooks</b> (shell out)</td><td>Eventos de extensión in-process (<code>tool_call</code>, <code>session_before_compact</code>, …) — más poder pero TypeScript y con <code>/reload</code></td><td><span class="tag warn">distinto</span></td></tr>
+<tr><td><b>LSP</b></td><td>No va integrado en el harness (tampoco en pi); se cubre con extensión/MCP si lo necesitas</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Settings</b></td><td><code>~/.pi/agent/settings.json</code> + <code>.pi/settings.json</code> (proyecto, tras trust) + <code>/settings</code>; keybindings, mcp.json, models.json, SYSTEM.md, APPEND_SYSTEM.md</td><td><span class="tag ok">igual</span></td></tr>
+</tbody>
+</table>
+
+<h2>Ejecución no asistida</h2>
+<table>
+<thead><tr><th>Claude Code</th><th>pi</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td><b>Auto-compact</b></td><td>Sí: umbral (<code>compaction.reserveTokens</code> 16384, <code>keepRecentTokens</code> 20000), overflow, manual <code>/compact [instrucciones]</code>; configurable por modelo</td><td><span class="tag ok">igual</span></td></tr>
+<tr><td><b>Permisos</b> (prompts allow/deny)</td><td>No pregunta por herramienta: project trust + aislamiento (contenedor) + gates de extensión (<code>tool_call</code> + <code>ctx.ui.confirm</code>)</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Memoria</b> (<code>MEMORY.md</code> automático)</td><td>Sin memoria automática; contexto por <code>AGENTS.md</code>/<code>CLAUDE.md</code>/<code>SYSTEM.md</code> + estado persistente por extensión (<code>appendEntry</code>)</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Subagentes / <code>list-agents</code></b></td><td>No built-in; ejemplo de extensión <code>subagent/</code>; sin MEMORY.md por subagente</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Plan mode</b></td><td>No built-in; ejemplo de extensión <code>plan-mode/</code> (instalable o copiable)</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Advisor</b></td><td>No existe; el equivalente más cercano es elegir modelo/thinking por sesión o virtual models</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Background / Tasks</b></td><td>Sin daemon ni scheduler; automatización por <code>--print</code>, <code>--mode json</code>, <code>--mode rpc</code> y SDK (cron/CI)</td><td><span class="tag warn">distinto</span></td></tr>
+</tbody>
+</table>
+
+<h2>Valor con humano</h2>
+<table>
+<thead><tr><th>Claude Code</th><th>pi</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td><b>Artefactos HTML</b> (web)</td><td>No; sí exportación <code>/export</code> (HTML/JSONL) y <code>/share</code> (viewer Radius o gist) de la sesión</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Context inspection</b> (<code>/context</code>)</td><td>Footer con uso de contexto en vivo, <code>/session</code>, <code>/tree</code>, y <code>ctx.getContextUsage()</code> en extensión</td><td><span class="tag ok">igual</span></td></tr>
+<tr><td><b>Rewind</b></td><td>No hay rewind; lo cubren <code>/tree</code> (navegar ramas) + <code>/fork</code>/<code>/clone</code> — árbol de sesión real</td><td><span class="tag warn">distinto</span></td></tr>
+<tr><td><b>Usage</b> (<code>/usage</code>)</td><td>Footer (tokens y coste acumulado) + <code>/session</code> (mensajes, tokens, coste) por sesión; sin resumen diario global</td><td><span class="tag warn">distinto</span></td></tr>
+<tr><td><b>btw</b> (aviso asíncrono)</td><td>No hay push; una extensión puede notificar por terminal al terminar (<code>notify.ts</code>, OSC)</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Insights / Recap</b> (dashboard web)</td><td>No hay dashboard; <code>/session</code> da las estadísticas de la sesión</td><td><span class="tag no">no hay</span></td></tr>
+<tr><td><b>Powerup</b> (agendar tareas)</td><td>No; equivale a cron + <code>pi --print</code>/RPC, o una extensión con temporizador</td><td><span class="tag no">no hay</span></td></tr>
+</tbody>
+</table>
+
+<h2>Lo que pi añade (no está en Claude)</h2>
+<table>
+<thead><tr><th>Capacidad</th><th>Qué es</th></tr></thead>
+<tbody>
+<tr><td><b>Modos headless</b></td><td><code>pi -p</code>, <code>--mode json</code>, <code>--mode rpc</code>, SDK TS in-process: la misma sesión en 5 interfaces (<code>cli-integration.md</code>)</td></tr>
+<tr><td><b>Codemode</b></td><td>Scripts JS en sandbox QuickJS que llaman a las tools (<code>tools.*</code>) y a modelos no-LLM (clasificadores, imagen)</td></tr>
+<tr><td><b>Árbol de sesión</b></td><td>Sesión = JSONL con entradas en árbol; <code>/tree</code> navega ramas, labels, resúmenes de rama; <code>/fork</code>/<code>/clone</code></td></tr>
+<tr><td><b>Providers multi</b></td><td>40+ nativos (OpenRouter, Gemini, Groq, llama.cpp, Radius…), virtual models, <code>registerProvider</code></td></tr>
+<tr><td><b>Prompt templates</b></td><td>Ficheros Markdown que crean comandos <code>/nombre</code> con argumentos <code>$1</code>, <code>${@:-default}</code></td></tr>
+<tr><td><b>Themes</b></td><td>Tema JSON por rol de color; también aplicado a las exportaciones HTML</td></tr>
+<tr><td><b>Trust model</b></td><td>Project trust decidido por <code>project_trust</code> (extensión), <code>trust.json</code>, <code>--approve</code>/<code>--no-approve</code></td></tr>
+<tr><td><b>Cache warming</b></td><td>Mantiene el prompt cache caliente hasta 30 min idle cuando compensa (<code>cacheWarming</code>)</td></tr>
+<tr><td><b>Hot reload</b></td><td><code>/reload</code> recarga extensiones, skills, templates, temas y context files sin salir</td></tr>
+</tbody>
+</table>
+
+<h2>Mini-glosario Claude → pi</h2>
+<table>
+<thead><tr><th>Claude</th><th>pi</th></tr></thead>
+<tbody>
+<tr><td><code>CLAUDE.md</code></td><td><code>AGENTS.md</code> / <code>CLAUDE.md</code> / <code>AGENTS.override.md</code> (pi también lee <code>CLAUDE.md</code>)</td></tr>
+<tr><td><code>MEMORY.md</code> automático</td><td>— (context files + estado de extensión vía <code>appendEntry</code>)</td></tr>
+<tr><td>plugins</td><td>extensiones (<code>~/.pi/agent/extensions</code>, <code>.pi/extensions</code>)</td></tr>
+<tr><td>marketplace</td><td>galería <code>pi.dev/packages</code> + <code>pi install npm:…</code>/<code>git:…</code></td></tr>
+<tr><td>hooks</td><td>eventos de extensión (<code>pi.on("tool_call", …)</code>, etc.)</td></tr>
+<tr><td>skills</td><td>skills (misma spec; <code>/skill:nombre</code>)</td></tr>
+<tr><td><code>/rewind</code>, checkpoints</td><td><code>/tree</code>, <code>/fork</code>, <code>/clone</code>, labels</td></tr>
+<tr><td>/context</td><td>footer + <code>/session</code> + <code>ctx.getContextUsage()</code></td></tr>
+<tr><td>/usage</td><td>footer + <code>/session</code></td></tr>
+<tr><td>tasks / background</td><td><code>pi -p</code>, <code>--mode json</code>/<code>rpc</code>, SDK, cron/CI</td></tr>
+<tr><td>plan mode</td><td>extensión de ejemplo <code>plan-mode/</code></td></tr>
+<tr><td>subagentes + MEMORY.md</td><td>extensión de ejemplo <code>subagent/</code>; sin memoria por subagente</td></tr>
+<tr><td>artefactos HTML</td><td><code>/export</code> (HTML/JSONL), <code>/share</code> (viewer)</td></tr>
+</tbody>
+</table>
+
+<p class="muted">Documentos fuente de pi: <a href="https://github.com/earendil-works/pi/blob/main/docs/how-pi-works.md">how-pi-works</a> · <a href="https://github.com/earendil-works/pi/blob/main/docs/sessions.md">sessions</a> · <a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">extensions</a> · <a href="https://github.com/earendil-works/pi/blob/main/docs/cli.md">cli</a> · <a href="https://github.com/earendil-works/pi/blob/main/docs/security.md">security</a> · <a href="https://github.com/earendil-works/pi/blob/main/docs/compaction.md">compaction</a>.</p>
+
+<p><a href="../lessons/0001-generalidades.html">← Lección 1</a> · <a href="../lessons/0005-tu-primer-gate.html">Lección 5 · Tu primer gate</a> · <a href="extensiones-cheatsheet.html">Chuleta · Extensiones</a></p>
+</main>
+</body>
+</html>

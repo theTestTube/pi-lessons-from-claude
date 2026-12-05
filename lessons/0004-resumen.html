@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 4 · Resumen: qué te pone fácil pi y qué te pone difícil</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+<header class="course">
+  <div class="course-kicker">Adopción de pi-agent · Lección 4 de 5</div>
+  <h1>Resumen: fácil vs difícil</h1>
+  <p class="muted">Cierre del curso: la síntesis de qué te pone pi fácil, qué te pone difícil, una regla para decidir cuándo usar qué, y tu checklist de migración.</p>
+</header>
+
+<nav class="lessons">
+  <a href="0001-generalidades.html">1 · Generalidades</a>
+  <a href="0002-lo-que-pierdes.html">2 · Lo que pierdes</a>
+  <a href="0003-lo-que-ganas.html">3 · Lo que ganas</a>
+  <a class="here" href="0004-resumen.html">4 · Resumen</a>
+  <a href="0005-tu-primer-gate.html">5 · Práctica: gate</a>
+  <a href="../reference/pi-vs-claude-matrix.html">Matriz</a>
+  <a href="../reference/extensiones-cheatsheet.html">Chuleta · Extensiones</a>
+</nav>
+
+<h2>Lo que pi te pone fácil</h2>
+<ul>
+<li><b>Extender lo que no te gusta</b>: una extensión de 10–80 líneas (<code>tool_call</code>, <code>session_before_compact</code>, <code>turn_end</code>) tapa la mayoría de diferencias; hot-reload con <code>/reload</code>.</li>
+<li><b>Automatizar de verdad</b>: <code>pi -p</code> / <code>--mode json</code> / <code>--mode rpc</code> / SDK — progreso estructurado para CI, cron, pipelines (Claude no te da eventos tan completos).</li>
+<li><b>Ser agnóstico de modelo</b>: 40+ providers, OpenRouter nativo, <code>/model</code> al vuelo sin tocar nada.</li>
+<li><b>Reordenar la historia</b>: sesión-árbol (<code>/tree</code>/<code>/fork</code>/<code>/clone</code> + labels) — el “rewind” ramificado de la <a href="0003-lo-que-ganas.html">lección 3</a>.</li>
+<li><b>Trabajar a la velocidad de la TUI</b>: footer de usage en vivo, <code>Ctrl+L</code>/<code>Ctrl+P</code>/<code>@</code>, editor external, MCP integrado con exposures y OAuth.</li>
+<li><b>Portar skills tal cual</b>: misma spec Agent Skills; <code>~/.agents/skills</code> se lee directo.</li>
+<li><b>Enclausurar el riesgo</b>: trust por proyecto + contenedor + gates = una política de seguridad explícita.</li>
+</ul>
+
+<h2>Lo que pi te pone difícil</h2>
+<ul>
+<li><b>Hacer lo que ya hacía Claude</b>: subagentes, plan mode, advisor y las funciones “de asistencia” no vienen; hay que montarlas (existen ejemplos) y son tuyas para mantener.</li>
+<li><b>Memoria y asistencia proactiva</b>: sin MEMORY.md automático, sin btw, sin powerup: no te avisa en segundo plano.</li>
+<li><b>Rendición de cuentas centralizada</b>: sin dashboard ni insights/recap tipo Claude; <code>/session</code> es por sesión.</li>
+<li><b>Ecosistema joven</b>: galería y comunidad que maduran; menos marketplace, menos “just works” que Claude.</li>
+<li><b>Permisos “por click”</b>: sin aprobación tool a tool; exige una decisión de confianza/aislamiento antes.</li>
+<li><b>TypeScript como precio de la potencia</b>: lo fino se escribe (o se pide a pi) en extensiones TS; los hooks JSON de Claude eran agnósticos de lenguaje.</li>
+</ul>
+
+<h2>Regla de decisión rápida</h2>
+<table>
+<thead><tr><th>Tarea</th><th>Elige</th><th>Por qué</th></tr></thead>
+<tbody>
+<tr><td>Automatización, CI, pipelines, integración</td><td><b>pi</b></td><td>Modos headless + SDK + codemode + script env vars.</td></tr>
+<tr><td>Trabajo multi-fuente no asistido</td><td><b>pi</b></td><td>Sesión-árbol, multi-provider, compacción, MCP.</td></tr>
+<tr><td>Sesión lineal con plan/subagentes ladera lista</td><td><b>Claude</b> (o monta el ejemplo)</td><td>Plan mode y subagentes solo si no quieres construirlos.</td></tr>
+<tr><td>Necesitas artefactos web / panel de uso global</td><td><b>Claude</b></td><td>Ese ecosistema web no lo hereda pi.</td></tr>
+<tr><td>Aprobar cada acción a mano</td><td><b>Claude</b> o <b>pi + gate</b></td><td>Reproduce la confirmación con una extensión si la quieres.</td></tr>
+<tr><td>Quieres poner a punto <em>tu</em> agente</td><td><b>pi</b></td><td>Toda la superficie es tuya para componer.</td></tr>
+</tbody>
+</table>
+
+<h2>Checklist de migración</h2>
+<ol>
+<li><code>pi</code> en un repo real; revisa project trust (<code>/trust</code>).</li>
+<li>Confirma que <code>CLAUDE.md</code> y las skills se cargan (header de arranque, <code>/skill:…</code>).</li>
+<li>Copia tu <code>mcpServers</code> de Claude a <code>~/.pi/agent/mcp.json</code>; valida con <code>pi mcp list</code>.</li>
+<li>Decide el provider (<code>/login</code>) — p. ej. OpenRouter.</li>
+<li>Revisa <code>settings.json</code> (modelo por defecto, thinking, compaction, cacheWarming).</li>
+<li>Prioriza los huecos que te duelen y tápalo con la extensión de ejemplo.</li>
+<li>Enruta un flujo real a <code>--mode json</code>/<code>-p</code>.</li>
+</ol>
+
+<h2>Repaso interleaved (mezcla de las cuatro lecciones)</h2>
+
+<div class="quiz-item" data-ok="¡Correcto! Está en ~/.pi/agent/settings.json y .pi/settings.json." data-no="No exacto. Piensa en las dos capas." data-hint="¿Dónde configura el usuario sus preferencias?">
+  <div class="q">1. Personalizas pi (modelo, herramientas) desde…</div>
+  <div class="opts">
+    <button data-correct="false">Solo /permissions</button>
+    <button data-correct="true">settings.json y /settings</button>
+    <button data-correct="false">Un archivo YAML de hooks</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! Es la vía para reproducir la confirmación de Claude." data-no="No exacto." data-hint="¿Qué escucha la extensión?">
+  <div class="q">2. Para que pi te pregunte antes de escribir en un path protegido…</div>
+  <div class="opts">
+    <button data-correct="false">activas /trust en ese path</button>
+    <button data-correct="true">una gate que escuche tool_call</button>
+    <button data-correct="false">cambias a mode rpc</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! El árbol lo navega /tree y /fork sin perder la rama." data-no="No exacto." data-hint="¿Qué reemplaza al rewind?">
+  <div class="q">3. Equivalente a /rewind en pi, con la rama intacta:</div>
+  <div class="opts">
+    <button data-correct="false">/usage con banderas</button>
+    <button data-correct="false">/compact + /share</button>
+    <button data-correct="true">/tree, /fork y labels</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="¡Correcto! Los huecos se cubren con extensiones, skills o templates." data-no="No exacto." data-hint="¿Con qué se compone un recurso en pi?">
+  <div class="q">4. La unidad que agrupa extensiones, skills, templates y temas:</div>
+  <div class="opts">
+    <button data-correct="false">Un subagente con MEMORY</button>
+    <button data-correct="true">Un pi package (npm/git)</button>
+    <button data-correct="false">Un hook JSON</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="card primary"><b>Desafío final (15 min):</b> con la matriz (<a href="../reference/pi-vs-claude-matrix.html">referencia</a>) delante, escribe en 5 líneas tu propia decisión «pi vs Claude» para una semana de trabajo típica: qué tareas mandas a pi y por qué. Ese mini-plan es el activo real de salida del curso.</div>
+
+<h2>Fuente primaria</h2>
+<div class="card primary">
+<p><b><a href="https://github.com/earendil-works/pi/blob/main/docs/index.md">Documentación de pi (índice)</a></b> — ya no necesitas solo una página: aquí está todo el cimiento (sessions, compaction, security, models) para cuando la práctica exija profundidad. Y la <a href="../reference/pi-vs-claude-matrix.html">matriz</a> de esta wiki como chuleta.</p>
+</div>
+
+<h2>Siguiente tanda (propuesta)</h2>
+<ul class="tight">
+<li>Profundizar el API de extensiones (estado, UI custom, eventos de sesión).</li>
+<li>Compaction a medida (resúmenes custom con tu modelo).</li>
+<li>Multi-sesión y orquestación con SDK/RPC.</li>
+<li>Empaquetar y publicar tu propia extensión en la galería.</li>
+</ul>
+<p>Cuando quieras, anota en tus propias notas la decisión o el «aha» que saques de tu uso real: el curso se vuelve útil cuando lo contrastas con trabajo de verdad.</p>
+
+<footer class="ask">
+<p><b>Pregunta a tu agente:</b> dime qué te ha quedado flojo o qué tarea real aún no has probado en pi; lo usamos como siguiente lección o como extensión a construir. También puedo ajustar la <a href="../reference/pi-vs-claude-matrix.html">matriz</a> según encuentres diferencias nuevas en tu práctica.</p>
+</footer>
+</main>
+</body>
+</html>

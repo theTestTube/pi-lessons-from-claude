@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lección 5 · Tu primer gate: una extensión que obedece</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/gate-lab.js" defer></script>
+</head>
+<body>
+<main>
+<header class="course">
+  <div class="course-kicker">Adopción de pi-agent · Lección 5 · práctica</div>
+  <h1>Tu primer gate: una extensión que obedece</h1>
+  <p class="muted">Objetivo de hoy, uno solo: recuperar la confirmación «¿seguro?» de Claude Code escribiendo <b>tú</b> una extensión de 20 líneas, y verla funcionar en tu propio repo. Es el primer entregable del curso.</p>
+</header>
+
+<nav class="lessons">
+  <a href="0001-generalidades.html">1 · Generalidades</a>
+  <a href="0002-lo-que-pierdes.html">2 · Lo que pierdes</a>
+  <a href="0003-lo-que-ganas.html">3 · Lo que ganas</a>
+  <a href="0004-resumen.html">4 · Resumen</a>
+  <a class="here" href="0005-tu-primer-gate.html">5 · Práctica: gate</a>
+  <a href="../reference/pi-vs-claude-matrix.html">Matriz</a>
+  <a href="../reference/extensiones-cheatsheet.html">Chuleta · Extensiones</a>
+</nav>
+
+<p>Las cuatro lecciones anteriores te dieron el mapa. Esta es la primera que se aprueba <b>con las manos</b>. Y no es un ejercicio de juguete: el hueco que más te dolía en la <a href="0002-lo-que-pierdes.html">lección 2</a> — «pi no te pregunta antes de actuar» — se tapa exactamente con esto.</p>
+
+<h2>Lo único que necesitas saber</h2>
+<p>Una extensión es un módulo TypeScript que pi carga <b>dentro de su propio proceso</b> y que se suscribe a eventos del ciclo de vida (<a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">docs/extensions.md</a>). Para un gate bastan tres piezas:</p>
+<table>
+<thead><tr><th>Pieza</th><th>Qué hace</th></tr></thead>
+<tbody>
+<tr><td><code>export default function (pi)</code></td><td>El punto de entrada. Pi lo llama al cargar el archivo.</td></tr>
+<tr><td><code>pi.on("tool_call", …)</code></td><td>Se dispara <b>antes</b> de ejecutar cualquier herramienta. Devolver <code>{ block: true, reason }</code> la cancela; no devolver nada la deja pasar.</td></tr>
+<tr><td><code>ctx.ui</code> / <code>ctx.hasUI</code></td><td>Preguntar al humano… o saber que no hay humano delante.</td></tr>
+</tbody>
+</table>
+<p>Eso es todo el conocimiento nuevo. El resto de la API (registrar tools, comandos, UI propia, compacción) lo verás cuando lo necesites: está comprimido en la <a href="../reference/extensiones-cheatsheet.html">chuleta de extensiones</a>.</p>
+
+<div class="card tip">
+<b>Regla de oro del gate:</b> un gate <b>calla</b> salvo cuando le importa. Si tu extensión comenta cada llamada, la vas a desactivar en dos días. Dos <code>return</code> tempranos —«no es bash», «no coincide con ningún patrón»— y solo después la decisión.
+</div>
+
+<h2>Ronda 1 · El espía (5 min)</h2>
+<p>Primero comprueba que sabes cargar una extensión. Crea <code>.pi/extensions/gate.ts</code> en <b>el repo</b> donde estés trabajando y escribe esto a mano —teclearlo es parte del ejercicio, no lo pegues—:</p>
+<pre><code>import { type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+export default function (pi: ExtensionAPI) {
+  pi.on("tool_call", (event, ctx) =&gt; {
+    ctx.ui.notify(`→ ${event.toolName}`, "info");
+  });
+}</code></pre>
+<p>Ahora ábrelo en caliente:</p>
+<pre><code>mkdir -p .pi/extensions     # si aún no existe
+pi                          # arranca pi en la raíz de ese repo</code></pre>
+<p>Al arrancar, pi te pedirá <b>confiar en el proyecto</b>: sin ese «sí», <code>.pi/extensions</code> no se carga (el <code>.pi/</code> de un repo es código arbitrario; ver <a href="https://github.com/earendil-works/pi/blob/main/docs/security.md">security.md</a>). Después pídele algo trivial: <i>«lee el README del repo y dime en una línea de qué va»</i>. Deberías ver un aviso <code>→ read</code> cada vez que el agente toca una herramienta.</p>
+<div class="card primary"><b>Victoria de la ronda 1:</b> acabas de inyectar código en el bucle del agente y recargarlo sin reiniciar. Eso es lo que Claude llamaba «hooks», pero en proceso y con tipos.</div>
+
+<h2>Ronda 2 · El gate (10 min)</h2>
+<p>Ahora el espía se convierte en portero. Reescribe el archivo así:</p>
+<pre><code>import { isToolCallEventType, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+
+const PELIGRO = [
+  /\brm\s+-[a-z]*[rf]/i,
+  /\bsudo\b/i,
+  /git\s+push\b.*--force/i,
+  /\bchmod\b.*777/i,
+];
+
+export default function (pi: ExtensionAPI) {
+  pi.on("tool_call", async (event, ctx) =&gt; {
+    if (!isToolCallEventType("bash", event)) return;        // no es bash: no opinamos
+    const cmd = event.input.command;
+    if (!PELIGRO.some((re) =&gt; re.test(cmd))) return;        // no es peligroso: no opinamos
+
+    if (!ctx.hasUI) {                                       // sin humano: cerrar, no abrir
+      return { block: true, reason: "Comando peligroso en modo sin UI" };
+    }
+
+    const ok = await ctx.ui.confirm("Comando peligroso", cmd);
+    if (!ok) return { block: true, reason: "Bloqueado por el usuario" };
+  });
+}</code></pre>
+<p>Tres detalles que son <i>la lección</i>:</p>
+<ul>
+<li><code>event.input</code> es el argumento real de la herramienta (y es mutable: podrías reescribir el comando antes de que se ejecute).</li>
+<li><code>reason</code> no es decoración: se le devuelve al modelo, que se entera de que le has dicho que no y puede proponer otra cosa.</li>
+<li><code>!ctx.hasUI</code> → bloquear. Si te lo saltas, tu gate es <b>fail-open</b>: en <code>pi -p</code> el <code>confirm</code> no puede preguntar y el comando peligroso pasa. En los <a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md#mode-behavior">modos sin UI</a> (<code>-p</code>, <code>--mode json</code>) <code>hasUI</code> es <code>false</code>.</li>
+</ul>
+<p>Guarda y recarga dentro de la sesión con <code>/reload</code> (solo recarga extensiones auto-descubiertas; <code>pi -e ./ruta.ts</code> es para pruebas rápidas y no se recarga).</p>
+
+<h2>Laboratorio: caza el falso positivo</h2>
+<p>El error clásico no es olvidar <code>block</code>: es escribir un patrón demasiado ancho y bloquear trabajo legítimo. Prueba tus patrones aquí antes de sufrirlo en una sesión real. Cambia las líneas del cuadro, prueba los comandos de ejemplo y mira el veredicto:</p>
+
+<div class="lab" id="gate-lab"
+  data-patterns="\brm\s+-[a-z]*[rf]
+\bsudo\b
+git\s+push\b.*--force
+\bchmod\b.*777"
+  data-commands="rm -rf /tmp/gate-demo
+npm run firmware
+sudo systemctl restart nginx
+sudoku --help
+git push origin main
+git push --force origin main
+chmod 777 deploy.sh"></div>
+
+<p>Los casos trampa son <code>npm run firmware</code> y <code>sudoku --help</code>: contienen «rm» y «sudo» como subcadena. Con <code>\b</code> (límite de palabra) pasan; con un <code>/rm/</code> ingenuo, tu gate te bloquea un build. Ajusta, rompe, vuelve a probar: ese ciclo es la práctica.</p>
+
+<h2>Prueba de fuego</h2>
+<p>Con el gate cargado y <code>/reload</code> hecho, comprueba los tres comportamientos. Marca cada casilla solo cuando lo hayas <b>visto</b>:</p>
+<ul class="check">
+<li><input type="checkbox"><span><b>Pasa sin preguntar</b> — pídele: <i>«lee el README del repo y resume en una línea»</i>. Ningún diálogo: el gate calla cuando no le importa.</span></li>
+<li><input type="checkbox"><span><b>Pregunta y obedece</b> — pídele: <i>«ejecuta con bash: rm -rf /tmp/gate-demo»</i> (ruta de usar y tirar). Debe aparecer el <code>confirm</code> con el comando; responde <b>No</b> y comprueba que el agente recibe el bloqueo y no lo reintenta a lo loco.</span></li>
+<li><input type="checkbox"><span><b>Bloquea sin humano</b> — desde la terminal, fuera de la TUI: <code>pi -p "ejecuta con bash: rm -rf /tmp/gate-demo"</code>. Sin diálogo posible, la llamada se corta con el <code>reason</code>. Esto es lo que hace tu gate seguro en CI.</span></li>
+<li><input type="checkbox"><span><b>Falso positivo cazado</b> — pídele: <i>«ejecuta con bash: npm run firmware»</i>. No debe preguntar nada. Si pregunta, tu patrón es demasiado ancho: vuelve al laboratorio.</span></li>
+</ul>
+
+<h2>Trampas conocidas</h2>
+<table>
+<thead><tr><th>Síntoma</th><th>Causa</th><th>Arreglo</th></tr></thead>
+<tbody>
+<tr><td>Editas el archivo y «no pasa nada»</td><td>La versión en memoria es la vieja</td><td><code>/reload</code> (y no se puede recargar mientras el agente trabaja)</td></tr>
+<tr><td>En <code>-p</code> el comando peligroso se ejecuta</td><td>Gate fail-open: no comprobaste <code>ctx.hasUI</code></td><td>Sin UI, <code>block</code> por defecto</td></tr>
+<tr><td>Bloquea builds normales</td><td>Patrón sin límites de palabra (<code>/rm/</code>)</td><td><code>\brm\s+…</code>, y prueba en el laboratorio</td></tr>
+<tr><td>El agente se queda raro tras un error tuyo</td><td>Un handler que lanza bloquea la tool (fail-safe), no se ignora</td><td>Mira el log; el error no es silencioso</td></tr>
+</tbody>
+</table>
+
+<h2>Comprueba que lo tienes</h2>
+
+<div class="quiz-item" data-ok="Correcto: no devolver nada (o undefined) deja pasar la herramienta." data-no="No exacto: vuelve a la tabla de las tres piezas." data-hint="¿Qué devuelve un handler que no opina?">
+  <div class="q">1. Un handler de <code>tool_call</code> deja ejecutar la herramienta cuando devuelve…</div>
+  <div class="opts">
+    <button data-correct="true">undefined, sin devolver nada</button>
+    <button data-correct="false">{ block: true, reason }</button>
+    <button data-correct="false">{ terminate: true, stop }</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="Correcto: en -p y --mode json no hay diálogos, así que hasUI es false." data-no="No exacto: piensa en quién podría contestar al confirm." data-hint="¿Quién contestaría a un confirm en un pipeline de CI?">
+  <div class="q">2. En <code>pi -p</code>, <code>ctx.hasUI</code> vale…</div>
+  <div class="opts">
+    <button data-correct="false">true: hereda la TUI</button>
+    <button data-correct="false">null: según provider</button>
+    <button data-correct="true">false: no hay diálogos</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<div class="quiz-item" data-ok="Correcto: ahí se auto-descubre y /reload lo recoge en caliente." data-no="No exacto: /reload solo recarga lo auto-descubierto." data-hint="¿Dónde busca pi extensiones del proyecto?">
+  <div class="q">3. Para que <code>/reload</code> recoja tu extensión, el archivo debe vivir en…</div>
+  <div class="opts">
+    <button data-correct="false">un paquete npm global</button>
+    <button data-correct="true">.pi/extensions del proyecto</button>
+    <button data-correct="false">el directorio de sesiones</button>
+  </div>
+  <div class="fb"></div>
+</div>
+
+<h2>Fuente primaria</h2>
+<div class="card primary">
+<p><b><a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">docs/extensions.md</a></b> — lee solo dos secciones hoy: <i>Quick Start</i> y <i>Tool Events → tool_call</i>. Cuando quieras el original en lugar de tu versión: <a href="https://github.com/earendil-works/pi/blob/main/examples/extensions/permission-gate.ts"><code>examples/extensions/permission-gate.ts</code></a> (usa <code>ctx.ui.select</code> con Sí/No) y <a href="https://github.com/earendil-works/pi/blob/main/examples/extensions/protected-paths.ts"><code>protected-paths.ts</code></a> (bloquea <code>write</code>/<code>edit</code> a <code>.env</code>, <code>.git/</code>, <code>node_modules/</code>).</p>
+</div>
+
+<h2>Qué has ganado y qué viene</h2>
+<ul class="tight">
+<li><b>Ganado:</b> la confirmación de Claude Code, pero tuya y portable — funciona igual en CI, en RPC y en cualquier repo. Y el patrón mental (evento → decisión → <code>block</code>) sirve para todos los demás huecos.</li>
+<li><b>Siguiente ronda natural:</b> el mismo gate sobre <code>write</code>/<code>edit</code> (<code>.env</code>, <code>node_modules/</code>…), o el salto a <code>pi -p</code> / <code>--mode json</code> para automatizar un flujo real.</li>
+</ul>
+
+<footer class="ask">
+<p><b>Pregunta a tu agente:</b> cuando termines la prueba de fuego, cuéntame <b>qué viste</b> — qué preguntó, qué bloqueó, qué falso positivo cazaste. Con eso puedo diseñar la siguiente práctica a tu medida (gate de paths, subagente o automatización con <code>-p</code>). Y si algo no cuadra con tu versión de pi, dímelo: esta lección está verificada contra los docs de pi 1.8.0.</p>
+</footer>
+</main>
+</body>
+</html>
