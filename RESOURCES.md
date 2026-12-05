@@ -4,21 +4,21 @@ Fuentes usadas para escribir el curso, ordenadas por utilidad. Todas las afirmac
 
 ## Knowledge — pi
 
-- [Documentación oficial de pi](https://github.com/earendil-works/pi/blob/main/docs/index.md)
+- [Documentación oficial de pi](https://docs.pi.dev/latest)
   Índice de todos los docs. Los más usados en el curso: `how-pi-works.md`, `extensions.md`, `skills.md`, `mcp.md`, `cli.md`, `compaction.md`, `security.md`, `settings.md`.
-- [README de pi](https://github.com/earendil-works/pi/blob/main/README.md)
+- [README de pi](https://github.com/earendil-works/pi/blob/v1.8.0/README.md)
   La declaración de identidad: *minimal, extensible agent harness*, y la frase que define el curso: **skips sub-agents and plan mode**.
-- [docs/extensions.md](https://github.com/earendil-works/pi/blob/main/docs/extensions.md)
+- [docs/extensions.md](https://docs.pi.dev/latest/extensions)
   Fuente primaria de la lección 5. Para empezar: *Quick Start* y *Tool Events → tool_call*; después *Handler Composition*, *Mode Behavior* y *Lifecycle Overview*.
-- [examples/extensions/](https://github.com/earendil-works/pi/tree/main/examples/extensions)
+- [examples/extensions/](https://github.com/earendil-works/pi/tree/v1.8.0/packages/coding-agent/examples/extensions)
   Implementaciones reales de los huecos: `permission-gate.ts`, `protected-paths.ts`, `confirm-destructive.ts`, `dirty-repo-guard.ts`, `subagent/`, `plan-mode/`, `notify.ts`, `custom-compaction.ts`.
 - [Agent Skills specification (agentskills.io)](https://agentskills.io/specification)
   La especificación que pi implementa; explica por qué las skills existentes son portables.
 - [Pi package gallery](https://pi.dev/packages)
   Repositorio de paquetes (extensiones, skills, templates, temas): el equivalente más cercano a un marketplace.
-- [docs/security.md](https://github.com/earendil-works/pi/blob/main/docs/security.md) y [docs/containerization.md](https://github.com/earendil-works/pi/blob/main/docs/containerization.md)
+- [docs/security.md](https://docs.pi.dev/latest/security) y [docs/containerization.md](https://docs.pi.dev/latest/containerization)
   El modelo de seguridad: trust, ejecución con permisos de sistema y aislamiento.
-- [docs/tui.md](https://github.com/earendil-works/pi/blob/main/docs/tui.md)
+- [docs/tui.md](https://docs.pi.dev/latest/tui)
   Cuando una extensión necesita interfaz propia: `ctx.ui.custom()`, widgets, componentes.
 - [OpenRouter — provider selection](https://openrouter.ai/docs/guides/routing/provider-selection)
   Routing por proveedor aguas arriba; se configura en `models.json` (`openRouterRouting`).

@@ -3,7 +3,7 @@
 > **Aviso.** Material educativo público y sin garantía, contrastado con los docs de pi 1.8.0.
 > El código de ejemplo se ejecuta con los permisos del usuario y no está auditado para producción.
 > Este documento no contiene configuración, credenciales ni datos personales de nadie.
-> Advertencias completas: `DISCLAIMER.md`. Documentación oficial: <https://github.com/earendil-works/pi/tree/main/docs>.
+> Advertencias completas: `DISCLAIMER.md`. Documentación oficial: <https://docs.pi.dev/latest>.
 >
 > Generado desde las lecciones HTML con `tools/build_course_md.py`. La versión canónica
 > —con quizzes y ejercicios interactivos— son los HTML de `lessons/` y `reference/`.
@@ -39,7 +39,7 @@ Donde Claude te vende funciones hechas (README), pi te da una **máquina de ensa
 
 ### 1 · La sesión es un árbol, no una línea
 
-Una sesión es un fichero JSONL de **entradas en árbol**. Cada rama es una historia alternativa; varias ramas viven en la misma sesión. La rama activa alimenta el siguiente turno del modelo (how-pi-works). Por eso `/tree`, `/fork` y `/clone` son de primera clase: volver «atrás» no borra la rama que dejas, la resume.
+Una sesión es un fichero JSONL de **entradas en árbol**. Cada rama es una historia alternativa; varias ramas viven en la misma sesión. La rama activa alimenta el siguiente turno del modelo ([how-pi-works](https://docs.pi.dev/latest/how-pi-works)). Por eso `/tree`, `/fork` y `/clone` son de primera clase: volver «atrás» no borra la rama que dejas, la resume.
 
 ### 2 · El contexto se compone de cuatro fuentes
 
@@ -62,7 +62,7 @@ Cuatro tipos de recurso, cada uno con su directorio en `~/.pi/agent/` (global) y
 | RPC `pi --mode rpc` | Subproceso de larga vida, control bidireccional por JSONL stdin/stdout. |
 | SDK (`@earendil-works/pi-coding-agent`) | pi embebido en un proceso Node/Bun, API TypeScript directa. |
 
-El mismo agente, sesiones, recursos y tools en las cinco. Esto es nueva superficie que Claude no te da igual de abierta (cli-integration).
+El mismo agente, sesiones, recursos y tools en las cinco. Esto es nueva superficie que Claude no te da igual de abierta ([cli-integration](https://docs.pi.dev/latest/cli-integration)).
 
 ### 5 · Configuración en dos capas + trust
 
@@ -83,7 +83,7 @@ Usuario: `~/.pi/agent/settings.json`, `keybindings.json`, `mcp.json`, `models.js
 | Cola de follow-up | `Alt+Enter` · devolver `Alt+Up` | steering/follow-up |
 | Menú de comandos | `/` | `/` |
 
-Sesiones y contexto: `/new` `/resume` `/name` `/session` (fichero, id, mensajes, tokens, coste) `/tree` `/fork` `/clone` `/compact` `/export` `/share` `/import`. Sistema: `/settings` `/model` `/login` `/mcp` `/trust` `/reload` `/hotkeys` `/bug`. Referencia completa en slash-commands.
+Sesiones y contexto: `/new` `/resume` `/name` `/session` (fichero, id, mensajes, tokens, coste) `/tree` `/fork` `/clone` `/compact` `/export` `/share` `/import`. Sistema: `/settings` `/model` `/login` `/mcp` `/trust` `/reload` `/hotkeys` `/bug`. Referencia completa en [slash-commands](https://docs.pi.dev/latest/slash-commands).
 
 > **Migración fácil:** las skills que ya tengas (`~/.agents/skills/*`) son la misma [spec Agent Skills](https://agentskills.io/specification) que pi implementa, y pi las descubre; tu `CLAUDE.md` se lee tal cual. No reescribes nada *de entrada*.
 
@@ -93,7 +93,7 @@ Sesiones y contexto: `/new` `/resume` `/name` `/session` (fichero, id, mensajes,
 
 ## Fuente primaria
 
-> **How Pi Works** — 49 líneas, léelo entero. Explica el bucle de agente, el árbol de sesión, el armado del contexto y las interfaces. Es el modelo mental que usan todas las lecciones siguientes.
+> **[How Pi Works](https://docs.pi.dev/latest/how-pi-works)** — 49 líneas, léelo entero. Explica el bucle de agente, el árbol de sesión, el armado del contexto y las interfaces. Es el modelo mental que usan todas las lecciones siguientes.
 
 ---
 
@@ -152,7 +152,7 @@ Claude te frena en cada tool call; pi asume que **tú decides el límite antes d
 
 ## Fuente primaria
 
-> **README de pi** — la sección que declara qué se omite, y los ejemplos **[examples/extensions](https://github.com/earendil-works/pi/tree/main/examples/extensions)** (subagent, plan-mode, permission-gate, notify). Cierra esta lección: ver el código es *la* manera de medir el tamaño real de cada hueco.
+> **README de pi** — la sección que declara qué se omite, y los ejemplos **[examples/extensions](https://github.com/earendil-works/pi/tree/v1.8.0/packages/coding-agent/examples/extensions)** (subagent, plan-mode, permission-gate, notify). Cierra esta lección: ver el código es *la* manera de medir el tamaño real de cada hueco.
 
 ---
 
@@ -162,7 +162,7 @@ El contra-ataque sólido: dónde pi es más profundo, más abierto y más automa
 
 ## 1 · Extensiones: el plug-in más profundo que hay
 
-Los **hooks** de Claude te dan categorías discretas por shell-out (JSON stdin/stdout). Las **extensiones** de pi corren **dentro del proceso**, en TypeScript, con el API entero (extensions.md). Puedes en una extensión:
+Los **hooks** de Claude te dan categorías discretas por shell-out (JSON stdin/stdout). Las **extensiones** de pi corren **dentro del proceso**, en TypeScript, con el API entero ([extensions.md](https://docs.pi.dev/latest/extensions)). Puedes en una extensión:
 
 - `pi.registerTool()` / `registerCommand()` / `registerShortcut()` / `registerFlag()`.
 - `pi.registerProvider()` (añade/cambia proveedores y modelos) y `registerMcpServer()`.
@@ -180,7 +180,7 @@ Un ejemplo de referencia: `permission-gate.ts` (bloquear `rm -rf`), `git-checkpo
 
 ## 3 · Automatización headless y codemode
 
-- **cinco interfaces**: `pi -p` (texto final), `--mode json` (eventos JSONL), `--mode rpc` (bidireccional), SDK (embebido). Claude no te expone un API de eventos tan completo (cli-integration.md).
+- **cinco interfaces**: `pi -p` (texto final), `--mode json` (eventos JSONL), `--mode rpc` (bidireccional), SDK (embebido). Claude no te expone un API de eventos tan completo ([cli-integration.md](https://docs.pi.dev/latest/cli-integration)).
 - **codemode**: scripts JS en sandbox QuickJS que llaman a las tools (`tools.*`) en paralelo y filtran antes de que el modelo vea el resultado; además **modelos no-LLM** (`models.classify()`, `generateImages()`).
 - **Ambiente del sesión para scripts**: las tools `bash` inyectan `PI_SESSION_ID`, `PI_SESSION_FILE`, `PI_PROVIDER`, `PI_MODEL`…
 
@@ -207,7 +207,7 @@ El árbol de sesión es la mayor diferencia de paradigma: `/tree` navega ramas (
 
 ## Fuente primaria
 
-> **Extensions** y **CLI Integration**. La primera es larga (páginas de eventos), léela en dos sentadas: la sección *Events* y la tabla de ejemplos al final. La segunda te da la decisión interfaz por tarea.
+> **[Extensions](https://docs.pi.dev/latest/extensions)** y **[CLI Integration](https://docs.pi.dev/latest/cli-integration)**. La primera es larga (páginas de eventos), léela en dos sentadas: la sección *Events* y la tabla de ejemplos al final. La segunda te da la decisión interfaz por tarea.
 
 ---
 
@@ -261,7 +261,7 @@ Cierre del curso: la síntesis de qué te pone pi fácil, qué te pone difícil,
 
 ## Fuente primaria
 
-> **Documentación de pi (índice)** — ya no necesitas solo una página: aquí está todo el cimiento (sessions, compaction, security, models) para cuando la práctica exija profundidad. Y la matriz de esta wiki como chuleta.
+> **[Documentación de pi (índice)](https://docs.pi.dev/latest)** — ya no necesitas solo una página: aquí está todo el cimiento (sessions, compaction, security, models) para cuando la práctica exija profundidad. Y la matriz de esta wiki como chuleta.
 
 ## Siguiente tanda (propuesta)
 
@@ -282,7 +282,7 @@ Las cuatro lecciones anteriores te dieron el mapa. Esta es la primera que se apr
 
 ## Lo único que necesitas saber
 
-Una extensión es un módulo TypeScript que pi carga **dentro de su propio proceso** y que se suscribe a eventos del ciclo de vida (docs/extensions.md). Para un gate bastan tres piezas:
+Una extensión es un módulo TypeScript que pi carga **dentro de su propio proceso** y que se suscribe a eventos del ciclo de vida ([docs/extensions.md](https://docs.pi.dev/latest/extensions)). Para un gate bastan tres piezas:
 
 | Pieza | Qué hace |
 | --- | --- |
@@ -315,7 +315,7 @@ mkdir -p .pi/extensions     # si aún no existe
 pi                          # arranca pi en la raíz de ese repo
 ```
 
-Al arrancar, pi te pedirá **confiar en el proyecto**: sin ese «sí», `.pi/extensions` no se carga (el `.pi/` de un repo es código arbitrario; ver security.md). Después pídele algo trivial: *«lee el README del repo y dime en una línea de qué va»*. Deberías ver un aviso `→ read` cada vez que el agente toca una herramienta.
+Al arrancar, pi te pedirá **confiar en el proyecto**: sin ese «sí», `.pi/extensions` no se carga (el `.pi/` de un repo es código arbitrario; ver [security.md](https://docs.pi.dev/latest/security)). Después pídele algo trivial: *«lee el README del repo y dime en una línea de qué va»*. Deberías ver un aviso `→ read` cada vez que el agente toca una herramienta.
 
 > **Victoria de la ronda 1:** acabas de inyectar código en el bucle del agente y recargarlo sin reiniciar. Eso es lo que Claude llamaba «hooks», pero en proceso y con tipos.
 
@@ -353,7 +353,7 @@ Tres detalles que son *la lección*:
 
 - `event.input` es el argumento real de la herramienta (y es mutable: podrías reescribir el comando antes de que se ejecute).
 - `reason` no es decoración: se le devuelve al modelo, que se entera de que le has dicho que no y puede proponer otra cosa.
-- `!ctx.hasUI` → bloquear. Si te lo saltas, tu gate es **fail-open**: en `pi -p` el `confirm` no puede preguntar y el comando peligroso pasa. En los [modos sin UI](https://github.com/earendil-works/pi/blob/main/docs/extensions.md#mode-behavior) (`-p`, `--mode json`) `hasUI` es `false`.
+- `!ctx.hasUI` → bloquear. Si te lo saltas, tu gate es **fail-open**: en `pi -p` el `confirm` no puede preguntar y el comando peligroso pasa. En los [modos sin UI](https://docs.pi.dev/latest/extensions#mode-behavior) (`-p`, `--mode json`) `hasUI` es `false`.
 
 Guarda y recarga dentro de la sesión con `/reload` (solo recarga extensiones auto-descubiertas; `pi -e ./ruta.ts` es para pruebas rápidas y no se recarga).
 
@@ -380,7 +380,7 @@ Con el gate cargado y `/reload` hecho, comprueba los tres comportamientos. Marca
 
 ## Fuente primaria
 
-> **docs/extensions.md** — lee solo dos secciones hoy: *Quick Start* y *Tool Events → tool_call*. Cuando quieras el original en lugar de tu versión: ``[examples/extensions/permission-gate.ts](https://github.com/earendil-works/pi/blob/main/examples/extensions/permission-gate.ts) (usa `ctx.ui.select` con Sí/No) y ``[protected-paths.ts](https://github.com/earendil-works/pi/blob/main/examples/extensions/protected-paths.ts) (bloquea `write`/`edit` a `.env`, `.git/`, `node_modules/`).
+> **[docs/extensions.md](https://docs.pi.dev/latest/extensions)** — lee solo dos secciones hoy: *Quick Start* y *Tool Events → tool_call*. Cuando quieras el original en lugar de tu versión: ``[examples/extensions/permission-gate.ts](https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/permission-gate.ts) (usa `ctx.ui.select` con Sí/No) y ``[protected-paths.ts](https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/protected-paths.ts) (bloquea `write`/`edit` a `.env`, `.git/`, `node_modules/`).
 
 ## Qué has ganado y qué viene
 
@@ -463,7 +463,7 @@ Leyenda: `igual` se conserva · `distinto` cambia de forma · `no hay` no existe
 | subagentes + MEMORY.md | extensión de ejemplo `subagent/`; sin memoria por subagente |
 | artefactos HTML | `/export` (HTML/JSONL), `/share` (viewer) |
 
-Documentos fuente de pi: how-pi-works · sessions · extensions · cli · security · compaction.
+Documentos fuente de pi: [how-pi-works](https://docs.pi.dev/latest/how-pi-works) · [sessions](https://docs.pi.dev/latest/sessions) · [extensions](https://docs.pi.dev/latest/extensions) · [cli](https://docs.pi.dev/latest/cli) · [security](https://docs.pi.dev/latest/security) · [compaction](https://docs.pi.dev/latest/compaction).
 
 ← Lección 1 · Lección 5 · Tu primer gate · Chuleta · Extensiones
 
@@ -471,7 +471,7 @@ Documentos fuente de pi: how-pi-works · sessions · extensions · cli · securi
 
 # Apéndice B — Extensiones de pi
 
-Anatomía, eventos, contrato de `tool_call`, modos y tres recetas. Verificado contra los docs de pi 1.8.0 (docs/extensions.md). Vuelve aquí en cada práctica.
+Anatomía, eventos, contrato de `tool_call`, modos y tres recetas. Verificado contra los docs de pi 1.8.0 ([docs/extensions.md](https://docs.pi.dev/latest/extensions)). Vuelve aquí en cada práctica.
 
 ## Anatomía
 
@@ -525,7 +525,7 @@ export default function (pi: ExtensionAPI) {
 | `project_trust` | Antes de cargar recursos del proyecto | Decidir confianza (o dejar decidir) |
 | `model_select`, `thinking_level_select` | Cambio de modelo/nivel | Reaccionar, registrar |
 
-El ciclo completo (con diagrama y orden de handlers) está en [Lifecycle Overview](https://github.com/earendil-works/pi/blob/main/docs/extensions.md#lifecycle-overview). Los handlers corren en orden de carga y registro; un bloqueo corta la ejecución normal (nadie lo «des-bloquea» después). La doc lo dice explícito: *gate handlers should fail closed when their safety decision cannot be made*.
+El ciclo completo (con diagrama y orden de handlers) está en [Lifecycle Overview](https://docs.pi.dev/latest/extensions#lifecycle-overview). Los handlers corren en orden de carga y registro; un bloqueo corta la ejecución normal (nadie lo «des-bloquea» después). La doc lo dice explícito: *gate handlers should fail closed when their safety decision cannot be made*.
 
 ## Contrato de `tool_call`
 
@@ -614,7 +614,7 @@ Devuelve `undefined` siempre: auditar no debe bloquear. Para cerrar recursos viv
 - `ctx.ui.notify()` para ver pasar eventos; `console.log` va al log del proceso, no a la TUI.
 - ¿No carga? Proyecto sin confiar, archivo fuera de un directorio auto-descubierto, o falta `/reload`.
 - ¿Bloquea de más? Prueba patrones en el laboratorio de la lección 5 antes de tocar la sesión.
-- ¿Necesitas el original? [examples/extensions/](https://github.com/earendil-works/pi/blob/main/examples/extensions/) — `permission-gate.ts`, `protected-paths.ts`, `dirty-repo-guard.ts`, `subagent/`, `plan-mode/`.
+- ¿Necesitas el original? [examples/extensions/](https://github.com/earendil-works/pi/tree/v1.8.0/packages/coding-agent/examples/extensions) — `permission-gate.ts`, `protected-paths.ts`, `dirty-repo-guard.ts`, `subagent/`, `plan-mode/`.
 
 ← Lección 5 · Tu primer gate · Lección 4 · Resumen
 

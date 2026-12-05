@@ -32,7 +32,7 @@
 <p>Las cuatro lecciones anteriores te dieron el mapa. Esta es la primera que se aprueba <b>con las manos</b>. Y no es un ejercicio de juguete: el hueco que más te dolía en la <a href="0002-lo-que-pierdes.html">lección 2</a> — «pi no te pregunta antes de actuar» — se tapa exactamente con esto.</p>
 
 <h2>Lo único que necesitas saber</h2>
-<p>Una extensión es un módulo TypeScript que pi carga <b>dentro de su propio proceso</b> y que se suscribe a eventos del ciclo de vida (<a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">docs/extensions.md</a>). Para un gate bastan tres piezas:</p>
+<p>Una extensión es un módulo TypeScript que pi carga <b>dentro de su propio proceso</b> y que se suscribe a eventos del ciclo de vida (<a href="https://docs.pi.dev/latest/extensions">docs/extensions.md</a>). Para un gate bastan tres piezas:</p>
 <table>
 <thead><tr><th>Pieza</th><th>Qué hace</th></tr></thead>
 <tbody>
@@ -59,7 +59,7 @@ export default function (pi: ExtensionAPI) {
 <p>Ahora ábrelo en caliente:</p>
 <pre><code>mkdir -p .pi/extensions     # si aún no existe
 pi                          # arranca pi en la raíz de ese repo</code></pre>
-<p>Al arrancar, pi te pedirá <b>confiar en el proyecto</b>: sin ese «sí», <code>.pi/extensions</code> no se carga (el <code>.pi/</code> de un repo es código arbitrario; ver <a href="https://github.com/earendil-works/pi/blob/main/docs/security.md">security.md</a>). Después pídele algo trivial: <i>«lee el README del repo y dime en una línea de qué va»</i>. Deberías ver un aviso <code>→ read</code> cada vez que el agente toca una herramienta.</p>
+<p>Al arrancar, pi te pedirá <b>confiar en el proyecto</b>: sin ese «sí», <code>.pi/extensions</code> no se carga (el <code>.pi/</code> de un repo es código arbitrario; ver <a href="https://docs.pi.dev/latest/security">security.md</a>). Después pídele algo trivial: <i>«lee el README del repo y dime en una línea de qué va»</i>. Deberías ver un aviso <code>→ read</code> cada vez que el agente toca una herramienta.</p>
 <div class="card primary"><b>Victoria de la ronda 1:</b> acabas de inyectar código en el bucle del agente y recargarlo sin reiniciar. Eso es lo que Claude llamaba «hooks», pero en proceso y con tipos.</div>
 
 <h2>Ronda 2 · El gate (10 min)</h2>
@@ -91,7 +91,7 @@ export default function (pi: ExtensionAPI) {
 <ul>
 <li><code>event.input</code> es el argumento real de la herramienta (y es mutable: podrías reescribir el comando antes de que se ejecute).</li>
 <li><code>reason</code> no es decoración: se le devuelve al modelo, que se entera de que le has dicho que no y puede proponer otra cosa.</li>
-<li><code>!ctx.hasUI</code> → bloquear. Si te lo saltas, tu gate es <b>fail-open</b>: en <code>pi -p</code> el <code>confirm</code> no puede preguntar y el comando peligroso pasa. En los <a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md#mode-behavior">modos sin UI</a> (<code>-p</code>, <code>--mode json</code>) <code>hasUI</code> es <code>false</code>.</li>
+<li><code>!ctx.hasUI</code> → bloquear. Si te lo saltas, tu gate es <b>fail-open</b>: en <code>pi -p</code> el <code>confirm</code> no puede preguntar y el comando peligroso pasa. En los <a href="https://docs.pi.dev/latest/extensions#mode-behavior">modos sin UI</a> (<code>-p</code>, <code>--mode json</code>) <code>hasUI</code> es <code>false</code>.</li>
 </ul>
 <p>Guarda y recarga dentro de la sesión con <code>/reload</code> (solo recarga extensiones auto-descubiertas; <code>pi -e ./ruta.ts</code> es para pruebas rápidas y no se recarga).</p>
 
@@ -167,7 +167,7 @@ chmod 777 deploy.sh"></div>
 
 <h2>Fuente primaria</h2>
 <div class="card primary">
-<p><b><a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">docs/extensions.md</a></b> — lee solo dos secciones hoy: <i>Quick Start</i> y <i>Tool Events → tool_call</i>. Cuando quieras el original en lugar de tu versión: <a href="https://github.com/earendil-works/pi/blob/main/examples/extensions/permission-gate.ts"><code>examples/extensions/permission-gate.ts</code></a> (usa <code>ctx.ui.select</code> con Sí/No) y <a href="https://github.com/earendil-works/pi/blob/main/examples/extensions/protected-paths.ts"><code>protected-paths.ts</code></a> (bloquea <code>write</code>/<code>edit</code> a <code>.env</code>, <code>.git/</code>, <code>node_modules/</code>).</p>
+<p><b><a href="https://docs.pi.dev/latest/extensions">docs/extensions.md</a></b> — lee solo dos secciones hoy: <i>Quick Start</i> y <i>Tool Events → tool_call</i>. Cuando quieras el original en lugar de tu versión: <a href="https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/permission-gate.ts"><code>examples/extensions/permission-gate.ts</code></a> (usa <code>ctx.ui.select</code> con Sí/No) y <a href="https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/protected-paths.ts"><code>protected-paths.ts</code></a> (bloquea <code>write</code>/<code>edit</code> a <code>.env</code>, <code>.git/</code>, <code>node_modules/</code>).</p>
 </div>
 
 <h2>Qué has ganado y qué viene</h2>

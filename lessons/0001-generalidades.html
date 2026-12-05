@@ -35,12 +35,12 @@
 <blockquote>
 <p>“Pi ships with powerful defaults but <b>skips features like sub-agents and plan mode</b>. Ask Pi to build what you want, or install a package that does it your way.”</p>
 </blockquote>
-<p>Donde Claude te vende funciones hechas (<a href="https://github.com/earendil-works/pi/blob/main/README.md">README</a>), pi te da una <b>máquina de ensamblar</b>: mismo núcleo, cinco interfaces, y un sistema de recursos que compones a tu gusto. Esto define límites reales (lo verás en la <a href="0002-lo-que-pierdes.html">lección 2</a>) y ventajas reales (<a href="0003-lo-que-ganas.html">lección 3</a>).</p>
+<p>Donde Claude te vende funciones hechas (<a href="https://github.com/earendil-works/pi/blob/v1.8.0/README.md">README</a>), pi te da una <b>máquina de ensamblar</b>: mismo núcleo, cinco interfaces, y un sistema de recursos que compones a tu gusto. Esto define límites reales (lo verás en la <a href="0002-lo-que-pierdes.html">lección 2</a>) y ventajas reales (<a href="0003-lo-que-ganas.html">lección 3</a>).</p>
 
 <h2>La arquitectura mental (5 ideas)</h2>
 
 <h3>1 · La sesión es un árbol, no una línea</h3>
-<p>Una sesión es un fichero JSONL de <b>entradas en árbol</b>. Cada rama es una historia alternativa; varias ramas viven en la misma sesión. La rama activa alimenta el siguiente turno del modelo (<a href="https://github.com/earendil-works/pi/blob/main/docs/how-pi-works.md">how-pi-works</a>). Por eso <code>/tree</code>, <code>/fork</code> y <code>/clone</code> son de primera clase: volver «atrás» no borra la rama que dejas, la resume.</p>
+<p>Una sesión es un fichero JSONL de <b>entradas en árbol</b>. Cada rama es una historia alternativa; varias ramas viven en la misma sesión. La rama activa alimenta el siguiente turno del modelo (<a href="https://docs.pi.dev/latest/how-pi-works">how-pi-works</a>). Por eso <code>/tree</code>, <code>/fork</code> y <code>/clone</code> son de primera clase: volver «atrás» no borra la rama que dejas, la resume.</p>
 
 <h3>2 · El contexto se compone de cuatro fuentes</h3>
 <ul class="tight">
@@ -64,7 +64,7 @@
 <tr><td>SDK (<code>@earendil-works/pi-coding-agent</code>)</td><td>pi embebido en un proceso Node/Bun, API TypeScript directa.</td></tr>
 </tbody>
 </table>
-<p>El mismo agente, sesiones, recursos y tools en las cinco. Esto es nueva superficie que Claude no te da igual de abierta (<a href="https://github.com/earendil-works/pi/blob/main/docs/cli-integration.md">cli-integration</a>).</p>
+<p>El mismo agente, sesiones, recursos y tools en las cinco. Esto es nueva superficie que Claude no te da igual de abierta (<a href="https://docs.pi.dev/latest/cli-integration">cli-integration</a>).</p>
 
 <h3>5 · Configuración en dos capas + trust</h3>
 <p>Usuario: <code>~/.pi/agent/settings.json</code>, <code>keybindings.json</code>, <code>mcp.json</code>, <code>models.json</code>, <code>auth.json</code>. Proyecto: <code>.pi/settings.json</code> y demás, que <b>solo cargan tras darle trust al proyecto</b>. El trust se decide con el prompt inicial, con <code>/trust</code>, o con <code>--approve</code>. La config global se edita con <code>/settings</code> o pidiéndole a pi que la cambie (hay esquema JSON en <code>pi.dev/schemas/settings.schema.json</code>).</p>
@@ -86,7 +86,7 @@
 </tbody>
 </table>
 
-<p>Sesiones y contexto: <code>/new</code> <code>/resume</code> <code>/name</code> <code>/session</code> (fichero, id, mensajes, tokens, coste) <code>/tree</code> <code>/fork</code> <code>/clone</code> <code>/compact</code> <code>/export</code> <code>/share</code> <code>/import</code>. Sistema: <code>/settings</code> <code>/model</code> <code>/login</code> <code>/mcp</code> <code>/trust</code> <code>/reload</code> <code>/hotkeys</code> <code>/bug</code>. Referencia completa en <a href="https://github.com/earendil-works/pi/blob/main/docs/slash-commands.md">slash-commands</a>.</p>
+<p>Sesiones y contexto: <code>/new</code> <code>/resume</code> <code>/name</code> <code>/session</code> (fichero, id, mensajes, tokens, coste) <code>/tree</code> <code>/fork</code> <code>/clone</code> <code>/compact</code> <code>/export</code> <code>/share</code> <code>/import</code>. Sistema: <code>/settings</code> <code>/model</code> <code>/login</code> <code>/mcp</code> <code>/trust</code> <code>/reload</code> <code>/hotkeys</code> <code>/bug</code>. Referencia completa en <a href="https://docs.pi.dev/latest/slash-commands">slash-commands</a>.</p>
 
 <div class="card tip"><b>Migración fácil:</b> las skills que ya tengas (<code>~/.agents/skills/*</code>) son la misma <a href="https://agentskills.io/specification">spec Agent Skills</a> que pi implementa, y pi las descubre; tu <code>CLAUDE.md</code> se lee tal cual. No reescribes nada <em>de entrada</em>.</div>
 
@@ -126,7 +126,7 @@
 
 <h2>Fuente primaria</h2>
 <div class="card primary">
-<p><b><a href="https://github.com/earendil-works/pi/blob/main/docs/how-pi-works.md">How Pi Works</a></b> — 49 líneas, léelo entero. Explica el bucle de agente, el árbol de sesión, el armado del contexto y las interfaces. Es el modelo mental que usan todas las lecciones siguientes.</p>
+<p><b><a href="https://docs.pi.dev/latest/how-pi-works">How Pi Works</a></b> — 49 líneas, léelo entero. Explica el bucle de agente, el árbol de sesión, el armado del contexto y las interfaces. Es el modelo mental que usan todas las lecciones siguientes.</p>
 </div>
 
 <footer class="ask">

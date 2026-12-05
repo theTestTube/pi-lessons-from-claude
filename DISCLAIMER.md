@@ -4,9 +4,11 @@ Este repositorio es **material educativo público**. Antes de usarlo, ten en cue
 
 ## 1. Es un curso, no documentación oficial
 
-El contenido explica pi-agent tal como lo describen sus docs en el momento de escribirlo (**verificado contra pi 1.8.0**, diciembre de 2026). pi cambia rápido: si algo no coincide con tu versión, **manda la documentación oficial** (<https://github.com/earendil-works/pi/tree/main/docs>) y, si puedes, abre un issue aquí.
+El contenido explica pi-agent tal como lo describen sus docs en el momento de escribirlo (**verificado contra pi 1.8.0**, diciembre de 2026). pi cambia rápido: si algo no coincide con tu versión, **manda la documentación oficial** (<https://docs.pi.dev/latest>) y, si puedes, abre un issue aquí.
 
 No hay garantía de exactitud, vigencia ni idoneidad para un fin concreto. Nada de esto es asesoramiento profesional.
+
+Sobre los enlaces: la documentación apunta al sitio oficial (`docs.pi.dev/latest`, siempre la versión actual), y los ejemplos de código apuntan a la etiqueta `v1.8.0` del repositorio de pi, que no cambia. Si un enlace deja de responder, abre un issue: los documentos se mueven de sitio y los enlaces fijos se pudren.
 
 ## 2. Seguridad: el código de las lecciones se ejecuta con tus permisos
 

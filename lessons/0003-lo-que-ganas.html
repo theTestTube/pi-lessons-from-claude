@@ -29,7 +29,7 @@
 </nav>
 
 <h2>1 · Extensiones: el plug-in más profundo que hay</h2>
-<p>Los <b>hooks</b> de Claude te dan categorías discretas por shell-out (JSON stdin/stdout). Las <b>extensiones</b> de pi corren <b>dentro del proceso</b>, en TypeScript, con el API entero (<a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">extensions.md</a>). Puedes en una extensión:</p>
+<p>Los <b>hooks</b> de Claude te dan categorías discretas por shell-out (JSON stdin/stdout). Las <b>extensiones</b> de pi corren <b>dentro del proceso</b>, en TypeScript, con el API entero (<a href="https://docs.pi.dev/latest/extensions">extensions.md</a>). Puedes en una extensión:</p>
 <ul class="tight">
 <li><code>pi.registerTool()</code> / <code>registerCommand()</code> / <code>registerShortcut()</code> / <code>registerFlag()</code>.</li>
 <li><code>pi.registerProvider()</code> (añade/cambia proveedores y modelos) y <code>registerMcpServer()</code>.</li>
@@ -45,7 +45,7 @@
 
 <h2>3 · Automatización headless y codemode</h2>
 <ul class="tight">
-<li><b>cinco interfaces</b>: <code>pi -p</code> (texto final), <code>--mode json</code> (eventos JSONL), <code>--mode rpc</code> (bidireccional), SDK (embebido). Claude no te expone un API de eventos tan completo (<a href="https://github.com/earendil-works/pi/blob/main/docs/cli-integration.md">cli-integration.md</a>).</li>
+<li><b>cinco interfaces</b>: <code>pi -p</code> (texto final), <code>--mode json</code> (eventos JSONL), <code>--mode rpc</code> (bidireccional), SDK (embebido). Claude no te expone un API de eventos tan completo (<a href="https://docs.pi.dev/latest/cli-integration">cli-integration.md</a>).</li>
 <li><b>codemode</b>: scripts JS en sandbox QuickJS que llaman a las tools (<code>tools.*</code>) en paralelo y filtran antes de que el modelo vea el resultado; además <b>modelos no-LLM</b> (<code>models.classify()</code>, <code>generateImages()</code>).</li>
 <li><b>Ambiente del sesión para scripts</b>: las tools <code>bash</code> inyectan <code>PI_SESSION_ID</code>, <code>PI_SESSION_FILE</code>, <code>PI_PROVIDER</code>, <code>PI_MODEL</code>…</li>
 </ul>
@@ -102,7 +102,7 @@
 
 <h2>Fuente primaria</h2>
 <div class="card primary">
-<p><b><a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">Extensions</a></b> y <b><a href="https://github.com/earendil-works/pi/blob/main/docs/cli-integration.md">CLI Integration</a></b>. La primera es larga (páginas de eventos), léela en dos sentadas: la sección <em>Events</em> y la tabla de ejemplos al final. La segunda te da la decisión interfaz por tarea.</p>
+<p><b><a href="https://docs.pi.dev/latest/extensions">Extensions</a></b> y <b><a href="https://docs.pi.dev/latest/cli-integration">CLI Integration</a></b>. La primera es larga (páginas de eventos), léela en dos sentadas: la sección <em>Events</em> y la tabla de ejemplos al final. La segunda te da la decisión interfaz por tarea.</p>
 </div>
 
 <footer class="ask">

@@ -11,7 +11,7 @@
 <header class="course">
   <div class="course-kicker">Referencia · comprimido de la práctica</div>
   <h1>Extensiones de pi</h1>
-  <p class="muted">Anatomía, eventos, contrato de <code>tool_call</code>, modos y tres recetas. Verificado contra los docs de pi 1.8.0 (<a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md">docs/extensions.md</a>). Vuelve aquí en cada práctica.</p>
+  <p class="muted">Anatomía, eventos, contrato de <code>tool_call</code>, modos y tres recetas. Verificado contra los docs de pi 1.8.0 (<a href="https://docs.pi.dev/latest/extensions">docs/extensions.md</a>). Vuelve aquí en cada práctica.</p>
 </header>
 
 <nav class="lessons">
@@ -75,7 +75,7 @@ export default function (pi: ExtensionAPI) {
 <tr><td><code>model_select</code>, <code>thinking_level_select</code></td><td>Cambio de modelo/nivel</td><td>Reaccionar, registrar</td></tr>
 </tbody>
 </table>
-<p class="muted">El ciclo completo (con diagrama y orden de handlers) está en <a href="https://github.com/earendil-works/pi/blob/main/docs/extensions.md#lifecycle-overview">Lifecycle Overview</a>. Los handlers corren en orden de carga y registro; un bloqueo corta la ejecución normal (nadie lo «des-bloquea» después). La doc lo dice explícito: <i>gate handlers should fail closed when their safety decision cannot be made</i>.</p>
+<p class="muted">El ciclo completo (con diagrama y orden de handlers) está en <a href="https://docs.pi.dev/latest/extensions#lifecycle-overview">Lifecycle Overview</a>. Los handlers corren en orden de carga y registro; un bloqueo corta la ejecución normal (nadie lo «des-bloquea» después). La doc lo dice explícito: <i>gate handlers should fail closed when their safety decision cannot be made</i>.</p>
 
 <h2>Contrato de <code>tool_call</code></h2>
 <pre><code>pi.on("tool_call", async (event, ctx) =&gt; {
@@ -154,7 +154,7 @@ pi.on("tool_call", (event) =&gt; {
 <li><code>ctx.ui.notify()</code> para ver pasar eventos; <code>console.log</code> va al log del proceso, no a la TUI.</li>
 <li>¿No carga? Proyecto sin confiar, archivo fuera de un directorio auto-descubierto, o falta <code>/reload</code>.</li>
 <li>¿Bloquea de más? Prueba patrones en el <a href="../lessons/0005-tu-primer-gate.html">laboratorio de la lección 5</a> antes de tocar la sesión.</li>
-<li>¿Necesitas el original? <a href="https://github.com/earendil-works/pi/blob/main/examples/extensions/">examples/extensions/</a> — <code>permission-gate.ts</code>, <code>protected-paths.ts</code>, <code>dirty-repo-guard.ts</code>, <code>subagent/</code>, <code>plan-mode/</code>.</li>
+<li>¿Necesitas el original? <a href="https://github.com/earendil-works/pi/tree/v1.8.0/packages/coding-agent/examples/extensions">examples/extensions/</a> — <code>permission-gate.ts</code>, <code>protected-paths.ts</code>, <code>dirty-repo-guard.ts</code>, <code>subagent/</code>, <code>plan-mode/</code>.</li>
 </ul>
 
 <p><a href="../lessons/0005-tu-primer-gate.html">← Lección 5 · Tu primer gate</a> · <a href="../lessons/0004-resumen.html">Lección 4 · Resumen</a></p>
