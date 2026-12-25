@@ -6,11 +6,11 @@ Fuentes usadas para escribir el curso, ordenadas por utilidad. Todas las afirmac
 
 - [Documentación oficial de pi](https://docs.pi.dev/latest)
   Índice de todos los docs. Los más usados en el curso: `how-pi-works.md`, `extensions.md`, `skills.md`, `mcp.md`, `cli.md`, `compaction.md`, `security.md`, `settings.md`.
-- [README de pi](https://github.com/earendil-works/pi/blob/v1.8.0/README.md)
+- [README de pi](https://github.com/earendil-works/pi/blob/v1.11.0/README.md)
   La declaración de identidad: *minimal, extensible agent harness*, y la frase que define el curso: **skips sub-agents and plan mode**.
 - [docs/extensions.md](https://docs.pi.dev/latest/extensions)
   Fuente primaria de la lección 5. Para empezar: *Quick Start* y *Tool Events → tool_call*; después *Handler Composition*, *Mode Behavior* y *Lifecycle Overview*.
-- [examples/extensions/](https://github.com/earendil-works/pi/tree/v1.8.0/packages/coding-agent/examples/extensions)
+- [examples/extensions/](https://github.com/earendil-works/pi/tree/v1.11.0/packages/coding-agent/examples/extensions)
   Implementaciones reales de los huecos: `permission-gate.ts`, `protected-paths.ts`, `confirm-destructive.ts`, `dirty-repo-guard.ts`, `subagent/`, `plan-mode/`, `notify.ts`, `custom-compaction.ts`.
 - [Agent Skills specification (agentskills.io)](https://agentskills.io/specification)
   La especificación que pi implementa; explica por qué las skills existentes son portables.

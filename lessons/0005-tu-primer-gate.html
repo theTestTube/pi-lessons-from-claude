@@ -16,7 +16,7 @@
   <p class="muted">Objetivo de hoy, uno solo: recuperar la confirmación «¿seguro?» de Claude Code escribiendo <b>tú</b> una extensión de 20 líneas, y verla funcionar en tu propio repo. Es el primer entregable del curso.</p>
 </header>
 
-<p class="notice">Material educativo público · sin garantía · verificado contra pi 1.8.0 · <a href="../DISCLAIMER.md">advertencias y alcance</a></p>
+<p class="notice">Material educativo público · sin garantía · verificado contra pi 1.11.0 · <a href="../DISCLAIMER.md">advertencias y alcance</a></p>
 
 
 <nav class="lessons">
@@ -93,6 +93,7 @@ export default function (pi: ExtensionAPI) {
 <li><code>reason</code> no es decoración: se le devuelve al modelo, que se entera de que le has dicho que no y puede proponer otra cosa.</li>
 <li><code>!ctx.hasUI</code> → bloquear. Si te lo saltas, tu gate es <b>fail-open</b>: en <code>pi -p</code> el <code>confirm</code> no puede preguntar y el comando peligroso pasa. En los <a href="https://docs.pi.dev/latest/extensions#mode-behavior">modos sin UI</a> (<code>-p</code>, <code>--mode json</code>) <code>hasUI</code> es <code>false</code>.</li>
 </ul>
+<div class="card tip"><b>Comprobado contra 1.11.0:</b> las tools que llama un script de <b>codemode</b> también pasan por <code>tool_call</code>, con el id de la llamada al script en <code>parentToolCallId</code>; tu gate las ve igual que las llamadas directas del modelo (<a href="https://docs.pi.dev/latest/mcp">docs/mcp.md</a>, <a href="https://docs.pi.dev/latest/extensions">docs/extensions.md</a>). El contrato de este gate no cambió al pasar a 1.11.0.</div>
 <p>Guarda y recarga dentro de la sesión con <code>/reload</code> (solo recarga extensiones auto-descubiertas; <code>pi -e ./ruta.ts</code> es para pruebas rápidas y no se recarga).</p>
 
 <h2>Laboratorio: caza el falso positivo</h2>
@@ -167,7 +168,7 @@ chmod 777 deploy.sh"></div>
 
 <h2>Fuente primaria</h2>
 <div class="card primary">
-<p><b><a href="https://docs.pi.dev/latest/extensions">docs/extensions.md</a></b> — lee solo dos secciones hoy: <i>Quick Start</i> y <i>Tool Events → tool_call</i>. Cuando quieras el original en lugar de tu versión: <a href="https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/permission-gate.ts"><code>examples/extensions/permission-gate.ts</code></a> (usa <code>ctx.ui.select</code> con Sí/No) y <a href="https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/protected-paths.ts"><code>protected-paths.ts</code></a> (bloquea <code>write</code>/<code>edit</code> a <code>.env</code>, <code>.git/</code>, <code>node_modules/</code>).</p>
+<p><b><a href="https://docs.pi.dev/latest/extensions">docs/extensions.md</a></b> — lee solo dos secciones hoy: <i>Quick Start</i> y <i>Tool Events → tool_call</i>. Cuando quieras el original en lugar de tu versión: <a href="https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/examples/extensions/permission-gate.ts"><code>examples/extensions/permission-gate.ts</code></a> (usa <code>ctx.ui.select</code> con Sí/No) y <a href="https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/examples/extensions/protected-paths.ts"><code>protected-paths.ts</code></a> (bloquea <code>write</code>/<code>edit</code> a <code>.env</code>, <code>.git/</code>, <code>node_modules/</code>).</p>
 </div>
 
 <h2>Qué has ganado y qué viene</h2>
@@ -177,7 +178,7 @@ chmod 777 deploy.sh"></div>
 </ul>
 
 <footer class="ask">
-<p><b>Pregunta a tu agente:</b> cuando termines la prueba de fuego, cuéntame <b>qué viste</b> — qué preguntó, qué bloqueó, qué falso positivo cazaste. Con eso puedo diseñar la siguiente práctica a tu medida (gate de paths, subagente o automatización con <code>-p</code>). Y si algo no cuadra con tu versión de pi, dímelo: esta lección está verificada contra los docs de pi 1.8.0.</p>
+<p><b>Pregunta a tu agente:</b> cuando termines la prueba de fuego, cuéntame <b>qué viste</b> — qué preguntó, qué bloqueó, qué falso positivo cazaste. Con eso puedo diseñar la siguiente práctica a tu medida (gate de paths, subagente o automatización con <code>-p</code>). Y si algo no cuadra con tu versión de pi, dímelo: esta lección está verificada contra los docs de pi 1.11.0.</p>
 </footer>
 </main>
 </body>

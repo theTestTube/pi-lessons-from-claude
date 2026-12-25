@@ -15,7 +15,7 @@
   <p class="muted">El contra-ataque sólido: dónde pi es más profundo, más abierto y más automatizable que Claude. Aquí es donde la adopción deja de ser una renuncia y se vuelve una ganancia estructural.</p>
 </header>
 
-<p class="notice">Material educativo público · sin garantía · verificado contra pi 1.8.0 · <a href="../DISCLAIMER.md">advertencias y alcance</a></p>
+<p class="notice">Material educativo público · sin garantía · verificado contra pi 1.11.0 · <a href="../DISCLAIMER.md">advertencias y alcance</a></p>
 
 
 <nav class="lessons">
@@ -46,7 +46,7 @@
 <h2>3 · Automatización headless y codemode</h2>
 <ul class="tight">
 <li><b>cinco interfaces</b>: <code>pi -p</code> (texto final), <code>--mode json</code> (eventos JSONL), <code>--mode rpc</code> (bidireccional), SDK (embebido). Claude no te expone un API de eventos tan completo (<a href="https://docs.pi.dev/latest/cli-integration">cli-integration.md</a>).</li>
-<li><b>codemode</b>: scripts JS en sandbox QuickJS que llaman a las tools (<code>tools.*</code>) en paralelo y filtran antes de que el modelo vea el resultado; además <b>modelos no-LLM</b> (<code>models.classify()</code>, <code>generateImages()</code>).</li>
+<li><b>codemode</b>: scripts JS en sandbox QuickJS (<b>sin</b> <code>process</code>, <code>require</code>, <code>fs</code>, <code>fetch</code> ni timers) que llaman a las tools (<code>tools.*</code>) en paralelo y filtran antes de que el modelo vea el resultado; las APIs se descubren con <code>api()</code>. Además <b>modelos no-LLM</b> (<code>models.classify()</code>, <code>generateImages()</code>), que se declaran en <code>models.json</code> con <code>"type": "classifier"</code> o <code>"type": "image"</code>.</li>
 <li><b>Ambiente del sesión para scripts</b>: las tools <code>bash</code> inyectan <code>PI_SESSION_ID</code>, <code>PI_SESSION_FILE</code>, <code>PI_PROVIDER</code>, <code>PI_MODEL</code>…</li>
 </ul>
 
@@ -61,7 +61,7 @@
 <li><b>Prompt templates</b>: un <code>.md</code> crea un comando <code>/revisar</code> con argumentos <code>$1</code>, <code>${@:-…}</code>.</li>
 <li><b>Themes</b>: paleta JSON por rol de color, también en las exportaciones HTML.</li>
 <li><b>Cache warming</b>: mantiene el prompt cache caliente hasta 30 min ocioso cuando compensa (<code>cacheWarming</code>).</li>
-<li><b>MCP con exposures</b>: cada servidor en <code>codemode</code>/<code>deferred</code>/<code>direct</code>/<code>hidden</code>, OAuth, <code>pi mcp add/list/login</code> desde shell, y migración copiando tu <code>mcpServers</code> de Claude Code.</li>
+<li><b>MCP con exposures</b>: cada servidor en <code>codemode</code>/<code>deferred</code>/<code>direct</code>/<code>hidden</code>, OAuth, <code>pi mcp add/list/login</code> desde shell, y migración copiando tu <code>mcpServers</code> de Claude Code. Un servidor que aún conecta no bloquea el arranque: aparece como namespace en <code>connecting</code> y solo esperan las llamadas que lo usan.</li>
 <li><b>Usage</b>: footer con tokens/coste en vivo + <code>/session</code> con el detalle de la sesión.</li>
 <li><b>Contexto inspeccionable</b>: <code>ctx.getContextUsage()</code> y el terreno de los event files para extensiones.</li>
 </ul>
