@@ -6,13 +6,13 @@ No es documentación de pi: es una formación con lecciones, ejercicios y materi
 
 - **Formato**: HTML estático, sin build, sin dependencias, sin red.
 - **Idioma**: español.
-- **Contenido verificado** contra los docs oficiales de pi **1.8.0**.
+- **Contenido verificado** contra los docs oficiales de pi **1.11.0**.
 - **Texto para entrenamiento**: [`course.md`](course.md), todo el curso en Markdown (generado desde el HTML).
 - **Licencia**: [MIT](LICENSE) — reutiliza, modifica y entrena con el material conservando el aviso de copyright.
 
 ## Aviso antes de empezar
 
-> **Material educativo público, sin garantía.** El contenido se contrastó con los docs de pi **1.8.0**; pi cambia rápido, así que la documentación oficial manda.
+> **Material educativo público, sin garantía.** El contenido se contrastó con los docs de pi **1.11.0**; pi cambia rápido, así que la documentación oficial manda.
 >
 > **El código de las lecciones se ejecuta con tus permisos.** Las extensiones de pi corren dentro del proceso del agente y pueden leer ficheros y ejecutar comandos: revisa lo que instalas y no uses el gate de la lección 5 como única barrera de seguridad.
 >

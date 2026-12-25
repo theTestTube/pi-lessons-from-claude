@@ -1,6 +1,6 @@
 # Adopción de pi-agent — curso completo (texto para entrenamiento)
 
-> **Aviso.** Material educativo público y sin garantía, contrastado con los docs de pi 1.8.0.
+> **Aviso.** Material educativo público y sin garantía, contrastado con los docs de pi 1.11.0.
 > El código de ejemplo se ejecuta con los permisos del usuario y no está auditado para producción.
 > Este documento no contiene configuración, credenciales ni datos personales de nadie.
 > Advertencias completas: `DISCLAIMER.md`. Documentación oficial: <https://docs.pi.dev/latest>.
@@ -152,7 +152,7 @@ Claude te frena en cada tool call; pi asume que **tú decides el límite antes d
 
 ## Fuente primaria
 
-> **README de pi** — la sección que declara qué se omite, y los ejemplos **[examples/extensions](https://github.com/earendil-works/pi/tree/v1.8.0/packages/coding-agent/examples/extensions)** (subagent, plan-mode, permission-gate, notify). Cierra esta lección: ver el código es *la* manera de medir el tamaño real de cada hueco.
+> **README de pi** — la sección que declara qué se omite, y los ejemplos **[examples/extensions](https://github.com/earendil-works/pi/tree/v1.11.0/packages/coding-agent/examples/extensions)** (subagent, plan-mode, permission-gate, notify). Cierra esta lección: ver el código es *la* manera de medir el tamaño real de cada hueco.
 
 ---
 
@@ -181,7 +181,7 @@ Un ejemplo de referencia: `permission-gate.ts` (bloquear `rm -rf`), `git-checkpo
 ## 3 · Automatización headless y codemode
 
 - **cinco interfaces**: `pi -p` (texto final), `--mode json` (eventos JSONL), `--mode rpc` (bidireccional), SDK (embebido). Claude no te expone un API de eventos tan completo ([cli-integration.md](https://docs.pi.dev/latest/cli-integration)).
-- **codemode**: scripts JS en sandbox QuickJS que llaman a las tools (`tools.*`) en paralelo y filtran antes de que el modelo vea el resultado; además **modelos no-LLM** (`models.classify()`, `generateImages()`).
+- **codemode**: scripts JS en sandbox QuickJS (**sin** `process`, `require`, `fs`, `fetch` ni timers) que llaman a las tools (`tools.*`) en paralelo y filtran antes de que el modelo vea el resultado; las APIs se descubren con `api()`. Además **modelos no-LLM** (`models.classify()`, `generateImages()`), que se declaran en `models.json` con `"type": "classifier"` o `"type": "image"`.
 - **Ambiente del sesión para scripts**: las tools `bash` inyectan `PI_SESSION_ID`, `PI_SESSION_FILE`, `PI_PROVIDER`, `PI_MODEL`…
 
 ## 4 · Providers multi y OpenRouter nativo
@@ -197,7 +197,7 @@ El árbol de sesión es la mayor diferencia de paradigma: `/tree` navega ramas (
 - **Prompt templates**: un `.md` crea un comando `/revisar` con argumentos `$1`, `${@:-…}`.
 - **Themes**: paleta JSON por rol de color, también en las exportaciones HTML.
 - **Cache warming**: mantiene el prompt cache caliente hasta 30 min ocioso cuando compensa (`cacheWarming`).
-- **MCP con exposures**: cada servidor en `codemode`/`deferred`/`direct`/`hidden`, OAuth, `pi mcp add/list/login` desde shell, y migración copiando tu `mcpServers` de Claude Code.
+- **MCP con exposures**: cada servidor en `codemode`/`deferred`/`direct`/`hidden`, OAuth, `pi mcp add/list/login` desde shell, y migración copiando tu `mcpServers` de Claude Code. Un servidor que aún conecta no bloquea el arranque: aparece como namespace en `connecting` y solo esperan las llamadas que lo usan.
 - **Usage**: footer con tokens/coste en vivo + `/session` con el detalle de la sesión.
 - **Contexto inspeccionable**: `ctx.getContextUsage()` y el terreno de los event files para extensiones.
 
@@ -355,6 +355,8 @@ Tres detalles que son *la lección*:
 - `reason` no es decoración: se le devuelve al modelo, que se entera de que le has dicho que no y puede proponer otra cosa.
 - `!ctx.hasUI` → bloquear. Si te lo saltas, tu gate es **fail-open**: en `pi -p` el `confirm` no puede preguntar y el comando peligroso pasa. En los [modos sin UI](https://docs.pi.dev/latest/extensions#mode-behavior) (`-p`, `--mode json`) `hasUI` es `false`.
 
+> **Comprobado contra 1.11.0:** las tools que llama un script de **codemode** también pasan por `tool_call`, con el id de la llamada al script en `parentToolCallId`; tu gate las ve igual que las llamadas directas del modelo ([docs/mcp.md](https://docs.pi.dev/latest/mcp), [docs/extensions.md](https://docs.pi.dev/latest/extensions)). El contrato de este gate no cambió al pasar a 1.11.0.
+
 Guarda y recarga dentro de la sesión con `/reload` (solo recarga extensiones auto-descubiertas; `pi -e ./ruta.ts` es para pruebas rápidas y no se recarga).
 
 ## Laboratorio: caza el falso positivo
@@ -380,7 +382,7 @@ Con el gate cargado y `/reload` hecho, comprueba los tres comportamientos. Marca
 
 ## Fuente primaria
 
-> **[docs/extensions.md](https://docs.pi.dev/latest/extensions)** — lee solo dos secciones hoy: *Quick Start* y *Tool Events → tool_call*. Cuando quieras el original en lugar de tu versión: ``[examples/extensions/permission-gate.ts](https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/permission-gate.ts) (usa `ctx.ui.select` con Sí/No) y ``[protected-paths.ts](https://github.com/earendil-works/pi/blob/v1.8.0/packages/coding-agent/examples/extensions/protected-paths.ts) (bloquea `write`/`edit` a `.env`, `.git/`, `node_modules/`).
+> **[docs/extensions.md](https://docs.pi.dev/latest/extensions)** — lee solo dos secciones hoy: *Quick Start* y *Tool Events → tool_call*. Cuando quieras el original en lugar de tu versión: ``[examples/extensions/permission-gate.ts](https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/examples/extensions/permission-gate.ts) (usa `ctx.ui.select` con Sí/No) y ``[protected-paths.ts](https://github.com/earendil-works/pi/blob/v1.11.0/packages/coding-agent/examples/extensions/protected-paths.ts) (bloquea `write`/`edit` a `.env`, `.git/`, `node_modules/`).
 
 ## Qué has ganado y qué viene
 
@@ -391,7 +393,7 @@ Con el gate cargado y `/reload` hecho, comprueba los tres comportamientos. Marca
 
 # Apéndice A — Matriz pi ↔ Claude Code
 
-La esencia de las cuatro lecciones en una tabla: qué se conserva, qué se pierde y qué se gana. Vuelve aquí como chuleta de bolsillo. Fuente: docs oficiales de pi (redactada con 1.6.0; la práctica se verifica contra 1.8.0) y de Claude Code.
+La esencia de las cuatro lecciones en una tabla: qué se conserva, qué se pierde y qué se gana. Vuelve aquí como chuleta de bolsillo. Fuente: docs oficiales de pi (redactada con 1.6.0; la práctica se verifica contra 1.11.0) y de Claude Code.
 
 Leyenda: `igual` se conserva · `distinto` cambia de forma · `no hay` no existe en pi.
 
@@ -471,7 +473,7 @@ Documentos fuente de pi: [how-pi-works](https://docs.pi.dev/latest/how-pi-works)
 
 # Apéndice B — Extensiones de pi
 
-Anatomía, eventos, contrato de `tool_call`, modos y tres recetas. Verificado contra los docs de pi 1.8.0 ([docs/extensions.md](https://docs.pi.dev/latest/extensions)). Vuelve aquí en cada práctica.
+Anatomía, eventos, contrato de `tool_call`, modos y tres recetas. Verificado contra los docs de pi 1.11.0 ([docs/extensions.md](https://docs.pi.dev/latest/extensions)). Vuelve aquí en cada práctica.
 
 ## Anatomía
 
@@ -614,7 +616,7 @@ Devuelve `undefined` siempre: auditar no debe bloquear. Para cerrar recursos viv
 - `ctx.ui.notify()` para ver pasar eventos; `console.log` va al log del proceso, no a la TUI.
 - ¿No carga? Proyecto sin confiar, archivo fuera de un directorio auto-descubierto, o falta `/reload`.
 - ¿Bloquea de más? Prueba patrones en el laboratorio de la lección 5 antes de tocar la sesión.
-- ¿Necesitas el original? [examples/extensions/](https://github.com/earendil-works/pi/tree/v1.8.0/packages/coding-agent/examples/extensions) — `permission-gate.ts`, `protected-paths.ts`, `dirty-repo-guard.ts`, `subagent/`, `plan-mode/`.
+- ¿Necesitas el original? [examples/extensions/](https://github.com/earendil-works/pi/tree/v1.11.0/packages/coding-agent/examples/extensions) — `permission-gate.ts`, `protected-paths.ts`, `dirty-repo-guard.ts`, `subagent/`, `plan-mode/`.
 
 ← Lección 5 · Tu primer gate · Lección 4 · Resumen
 

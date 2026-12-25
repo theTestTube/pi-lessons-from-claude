@@ -1,0 +1,24 @@
+name: course
+
+# `course.md` is generated from the lessons and reference pages. This workflow runs the
+# generator's `--check` mode on every pull request, so a lesson edited without regenerating
+# `course.md` fails before it merges. No dependency install: the generator uses the standard
+# library only.
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  course-md:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: check course.md is up to date
+        run: python3 tools/build_course_md.py --check

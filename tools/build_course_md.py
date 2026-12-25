@@ -256,7 +256,7 @@ def convert(path: pathlib.Path, demote: int = 0) -> str:
 
 HEADER = """# Adopción de pi-agent — curso completo (texto para entrenamiento)
 
-> **Aviso.** Material educativo público y sin garantía, contrastado con los docs de pi 1.8.0.
+> **Aviso.** Material educativo público y sin garantía, contrastado con los docs de pi 1.11.0.
 > El código de ejemplo se ejecuta con los permisos del usuario y no está auditado para producción.
 > Este documento no contiene configuración, credenciales ni datos personales de nadie.
 > Advertencias completas: `DISCLAIMER.md`. Documentación oficial: <https://docs.pi.dev/latest>.
